@@ -108,6 +108,12 @@ dialog h2{font-size:34px;margin-bottom:8px}
 dialog p{color:var(--soft);margin:8px 0}
 .field{display:grid;gap:4px;margin-top:12px}
 .field span{font-size:14px;color:var(--soft)}
+.wheel{position:relative;width:min(280px,70vw);aspect-ratio:1;margin:14px auto 6px}
+.wdisc{position:absolute;inset:0;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 30px rgba(0,0,0,.45);transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
+.wdisc span{position:absolute;left:50%;top:50%;width:46%;margin-top:-.6em;transform-origin:0 50%;font-size:12px;font-weight:700;color:#071638;text-align:right;padding-right:8px;line-height:1.2;white-space:nowrap}
+.wpin{position:absolute;left:50%;top:-10px;width:0;height:0;margin-left:-12px;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #ff6b81;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.whub{position:absolute;left:50%;top:50%;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;background:#0b2257;border:3px solid #fff;z-index:1}
+@media (prefers-reduced-motion:reduce){.wdisc{transition:none}}
 .err{color:var(--hot);font-weight:500;min-height:1.5em;margin:10px 0 0}
 </style>
 <main class="band">
@@ -117,6 +123,7 @@ dialog p{color:var(--soft);margin:8px 0}
       <span class="chip">Kas <strong id="cash">€270</strong></span>
       <span class="chip zat">Zatmeter <span class="meter"><i id="zbar"></i></span><strong id="zval">15%</strong></span>
       <span class="chip">Punten <strong id="pts">0</strong></span>
+      <span class="chip">Bonus <strong id="bon">0</strong></span>
     </div>
     <div id="stage">
       <canvas id="cv" aria-label="De Eiermarkt bij nacht"></canvas>
@@ -148,6 +155,9 @@ dialog p{color:var(--soft);margin:8px 0}
   <div class="hgrid">
     <div><h3>Ad fundum</h3><p>Tik of druk op spatie als het streepje in het blauwe vak staat: dat is een grote slok. In de gele rand neem je een slokje, ernaast mors je en verlies je even tijd. Hoe zatter, hoe sneller en wiebeliger het streepje.</p></div>
     <div><h3>Bakken stapelen</h3><p>Laat de bakken van je club op elkaar vallen en bouw hoger dan je tegenstander. Mik je te ver naast, dan valt de bak. Drie keer naast, of een toren die te scheef staat, en je verliest.</p></div>
+    <div><h3>Expert-duels</h3><p>Bij ad fundum en bakken stapelen kies je voor een gewoon duel of een expert-duel. Expert is sneller en het vak is veel smaller, dus je moet perfect timen. Win je het, dan krijg je 100 bonuspunten en een draai aan het rad.</p></div>
+    <div><h3>Perfecte timing</h3><p>Tik je precies op de witte lijn in het blauwe vak, of zet je een bak perfect op de vorige, dan krijg je bonuspunten. In een expert-duel tellen die dubbel.</p></div>
+    <div><h3>Het rad van de Eiermarkt</h3><p>Om middernacht draait iedereen één keer aan het rad, en elk gewonnen expert-duel geeft een extra draai. Je wint bonuspunten, geld, frieten of een omgekochte tapper, maar soms ook gewoon een extra pint.</p></div>
     <div><h3>Het grootste rondje</h3><p>Om beurten bieden op een rondje voor het hele plein. Je betaalt alleen als je wint. Met een sprong van €50 schrik je de tegenstander soms af.</p></div>
     <div><h3>Geld en drank</h3><p>Elk uur komt er geld bij in elke kas, en KringBrugge verdient veruit het snelst. Speel je met een armere club, dan is het moeilijker, maar tellen je punten zwaarder. Met dat geld koop je omkoperij en frieten. Frieten en water halen je zatmeter omlaag, en op 100% laat de portier je niet meer binnen.</p></div>
   </div>
@@ -349,9 +359,9 @@ const flagH=c=>`<span class="flag">${c.cols.map(k=>`<b style="background:${k}"><
 const opp=()=>C[NIGHT[S.hour].opp];
 let S,G=null,mode='plaza',W=0,H=0,DPR=1,SC=null,T=0,last=0;
 
-function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now()}}
+function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now(),bonus:0,exWins:0,spins:0,freeBribe:false,double:false,expert:false,after:'intro'}}
 const RANK_BONUS=[0,200,100,50];
-function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=S.res.filter(r=>r&&r.win).length;return{rank,wins,score:Math.round((wins*100+(RANK_BONUS[rank]||0)+Math.floor(Math.max(0,S.kas[ME])/5))*me().mult)}}
+function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=S.res.filter(r=>r&&r.win).length;return{rank,wins,score:Math.round((wins*100+(S.bonus||0)+(RANK_BONUS[rank]||0)+Math.floor(Math.max(0,S.kas[ME])/5))*me().mult)}}
 
 /* ---------- panels ---------- */
 function standings(){return CLUBS.slice().sort((a,b)=>S.pts[b.id]-S.pts[a.id]||S.kas[b.id]-S.kas[a.id])}
@@ -361,7 +371,7 @@ function render(){
  $('clock').textContent=S.phase==='end'?'04:00':NIGHT[h].t;
  $('cash').textContent='€'+S.kas[ME];
  const z=Math.round(S.zat);$('zval').textContent=z+'%';const zb=$('zbar');zb.style.width=z+'%';zb.style.background=z>=75?'var(--hot)':'var(--acc)';
- $('pts').textContent=S.pts[ME];
+ $('pts').textContent=S.pts[ME];$('bon').textContent=S.bonus||0;
  $('prog').innerHTML=NIGHT.map((n,i)=>{const o=C[n.opp],r=S.res[i],cur=i===S.hour&&S.phase!=='start'&&S.phase!=='end'&&!r;
   return`<li class="${cur?'now':''}"><span class="t">${n.t}</span>${flagH(o)}<span class="n">${o.name}<br><span class="small">${GAMES[n.g].name}</span></span><span class="r ${r?(r.win?'win':'loss'):''}">${r?(r.win?'winst':'verlies'):cur?'nu':''}</span></li>`}).join('');
  $('rank').innerHTML=rankRows();
@@ -401,11 +411,14 @@ function showIntro(){
  ${S.bribe===n.g?`<p class="ok">Gekocht: ${g.bribe.name}. ${g.bribe.desc}</p>`:''}
  ${blocked?`<p class="warn">De portier laat je niet meer binnen met een zatmeter van 100%. Haal eerst iets aan de frituur.</p>`:S.zat>=75?`<p class="warn">Je zatmeter staat hoog. Dat maakt het duel moeilijker.</p>`:''}
  <div class="row">
-  <button class="btn" data-act="go" ${blocked?'disabled':''}>Start het duel</button>
+  <button class="btn" data-act="go" ${blocked?'disabled':''}>Gewoon duel</button>
+  ${n.g!=='bid'?`<button class="btn" data-act="goex" ${blocked?'disabled':''} style="background:#ffd27a">Expert-duel</button>`:''}
   <button class="btn alt" data-act="shop">Naar de frituur</button>
   ${S.bribe!==n.g?`<button class="btn alt" data-act="bribe" ${S.kas[ME]<g.bribe.cost?'disabled':''}>${g.bribe.name} · €${g.bribe.cost}</button>`:''}
   ${blocked&&S.kas[ME]<cheap?`<button class="btn alt" data-act="forfeit">Opgeven</button>`:''}
  </div>
+ ${n.g!=='bid'?`<p class="small"><strong>Expert-duel:</strong> ${n.g==='af'?'een veel smaller vak en een sneller streepje':'smallere marge, snellere bakken en een bak hoger'}. Win je, dan krijg je 100 bonuspunten en een draai aan het rad.</p>`:''}
+ ${S.double?'<p class="ok">Het rad gaf je dubbele bonus: win je dit duel, dan krijg je 100 extra punten.</p>':''}
  ${S.bribe!==n.g?`<p class="small">${g.bribe.name}: ${g.bribe.desc}</p>`:''}`);
 }
 function showShop(){
@@ -419,7 +432,7 @@ function showResult(){
  <p>${r.msg}</p>
  <p class="${r.win?'ok':'warn'}">${r.win?`+3 punten voor ${me().name}.`:`+3 punten voor ${o.name}.`}</p>
  <div class="disc"><strong>Elders op het plein</strong>${r.others.map(([w,l])=>`<span>${flagH(C[w])} ${C[w].name} won van ${C[l].name}</span>`).join('')}</div>
- <div class="row"><button class="btn" data-act="next">${S.hour<5?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button></div>
+ <div class="row">${S.spins>0?'<button class="btn" data-act="wheel" style="background:#ffd27a">Draai aan het rad</button>':`<button class="btn" data-act="next">${S.hour<5?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button>`}</div>
  ${S.hour<5?`<p class="small">Om ${NIGHT[S.hour+1].t} komt er €${me().inc} bij in de kas van ${me().name}.</p>`:''}`);
 }
 function showEnd(){
@@ -435,7 +448,8 @@ function save(){const{rank,wins,score}=nightScore();try{const b=best();if(!b||sc
 
 /* ---------- flow ---------- */
 function hourStart(){
- const n=NIGHT[S.hour];S.ob=false;S.bribe=null;
+ const n=NIGHT[S.hour];S.ob=false;S.bribe=null;S.expert=false;
+ if(S.freeBribe){S.bribe=n.g;S.freeBribe=false}
  if(n.g!=='bid'&&S.kas[n.opp]>=AI_BRIBE&&Math.random()<0.75){S.kas[n.opp]-=AI_BRIBE;S.ob=true}
 }
 function act(a,i){
@@ -445,9 +459,12 @@ function act(a,i){
  if(a==='back'){S.phase='intro';showIntro();return}
  if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showShop()}return}
  if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();showIntro()}return}
- if(a==='go'){if(S.zat>=100)return;S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
+ if(a==='go'||a==='goex'){if(S.zat>=100)return;S.expert=a==='goex'&&NIGHT[S.hour].g!=='bid';S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
  if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
- if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);S.phase='intro';hourStart();render();showIntro()}return}
+ if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();if(S.hour===2)S.spins++;render();if(S.spins>0){S.after='intro';S.phase='wheel';showWheel(S.hour===2?'Middernacht! Iedereen draait één keer aan het rad.':'')}else{S.phase='intro';showIntro()}}return}
+ if(a==='wheel'){S.after='next';S.phase='wheel';showWheel('Je won een expert-duel. Draai aan het rad!');return}
+ if(a==='spin'){spinWheel();return}
+ if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else{S.phase='intro';showIntro()}return}
  if(a==='bid'){myBid(+i);return}
  if(a==='pass'){myPass();return}
 }
@@ -456,6 +473,10 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
 function finishDuel(win,msg){
  const h=S.hour,oid=NIGHT[h].opp;
  if(win)S.pts[ME]+=3;else S.pts[oid]+=3;
+ const extra=[];
+ if(win&&S.expert){S.exWins++;S.spins++;S.bonus+=100;extra.push('Expert-duel gewonnen: +100 bonuspunten en een draai aan het rad.')}
+ if(S.double){if(win){S.bonus+=100;extra.push('Dubbele bonus van het rad: +100 punten.')}S.double=false}
+ msg+=extra.length?' '+extra.join(' '):'';
  const rest=CLUBS.filter(c=>c.id!==ME&&c.id!==oid);
  for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
  const spend=c=>{const s=S.kas[c.id]>=10?Math.round(S.kas[c.id]*0.3):0;S.kas[c.id]-=s;return s};
@@ -463,6 +484,39 @@ function finishDuel(win,msg){
  for(let i=0;i+1<rest.length;i+=2){const a=rest[i],b=rest[i+1];const sa=a.drink+a.stack+Math.random()*1.4+spend(a)/50,sb=b.drink+b.stack+Math.random()*1.4+spend(b)/50;const w=sa>=sb?a:b,l=w===a?b:a;S.pts[w.id]+=3;others.push([w.id,l.id])}
  S.res[h]={win,msg,others};
  G=null;mode='plaza';S.phase='result';render();showResult();
+}
+
+/* ---------- het rad ---------- */
+const WHEEL=[
+ {t:'+50 punten',c:'#8fd0f2',go:()=>{S.bonus+=50;return '50 bonuspunten erbij.'}},
+ {t:'+€40 kas',c:'#ffd27a',go:()=>{S.kas[ME]+=40;return '€40 extra in de kas.'}},
+ {t:'Extra pint',c:'#ff9aa8',go:()=>{S.zat=Math.min(100,S.zat+15);return 'Pech: iemand trakteert je op een extra pint. Zatmeter +15%.'}},
+ {t:'+100 punten',c:'#ffffff',go:()=>{S.bonus+=100;return '100 bonuspunten erbij!'}},
+ {t:'Gratis frieten',c:'#b9e7a5',go:()=>{S.zat=Math.max(0,S.zat-30);return 'Gratis frieten: zatmeter −30%.'}},
+ {t:'Tapper gratis',c:'#8fd0f2',go:()=>{S.freeBribe=true;return 'Het volgende duel is de tapper al omgekocht, gratis.'}},
+ {t:'Niets',c:'#c9c3e6',go:()=>'Helaas, niets deze keer.'},
+ {t:'Dubbele bonus',c:'#ffd27a',go:()=>{S.double=true;return 'Win je het volgende duel, dan krijg je 100 extra punten.'}},
+];
+let wheelRot=0,wheelBusy=false;
+function showWheel(lead){
+ const n=WHEEL.length,seg=360/n;
+ const grad=WHEEL.map((w,i)=>`${w.c} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+ show(`<h2>Het rad van de Eiermarkt</h2>
+ <p>${lead||'Draai aan het rad voor een bonus.'}</p>
+ <div class="wheel"><div class="wpin"></div><div class="wdisc" id="wdisc" style="background:conic-gradient(${grad});transform:rotate(${wheelRot}deg)">${WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2-90}deg)">${w.t}</span>`).join('')}</div><div class="whub"></div></div>
+ <p class="ok" id="wres" aria-live="polite"></p>
+ <div class="row" id="wbtns"><button class="btn" data-act="spin" style="background:#ffd27a">Draaien${S.spins>1?' ('+S.spins+' keer)':''}</button></div>`);
+}
+function spinWheel(){
+ if(wheelBusy||S.spins<=0)return;wheelBusy=true;S.spins--;
+ const n=WHEEL.length,seg=360/n,idx=Math.floor(Math.random()*n),c=idx*seg+seg/2+(Math.random()-0.5)*seg*0.6;
+ const base=Math.ceil(wheelRot/360)*360;wheelRot=base+360*5+(360-c);
+ const d=card.querySelector('#wdisc');card.querySelector('#wbtns').innerHTML='';
+ if(d)d.style.transform=`rotate(${wheelRot}deg)`;
+ setTimeout(()=>{wheelBusy=false;const txt=WHEEL[idx].go();render();
+  const r=card.querySelector('#wres');if(r)r.textContent=WHEEL[idx].t+': '+txt;
+  const b=card.querySelector('#wbtns');if(b){b.innerHTML='<button class="btn" data-act="wdone">Verder</button>';b.querySelector('button').focus({preventScroll:true})}
+ },RM?300:4400);
 }
 
 /* ---------- bidding ---------- */
@@ -508,8 +562,9 @@ function myPass(){
 const GZ=0.09,YZ=0.2;
 function zoneAway(p){let z;do{z=0.12+Math.random()*0.76}while(Math.abs(z-p)<0.25);return z}
 function startAF(){
- const o=opp(),h=S.hour,tOp=(7-2.6*o.drink-0.1*h)*(0.9+Math.random()*0.2)*(S.bribe==='af'?1.25:1),need=S.ob?1.25:1;
- G={k:'af',t:-2.4,need,me:need,op:1,pos:0,dir:1,zone:zoneAway(0),lock:0,tOp,opNext:tOp/5*(0.8+Math.random()*0.4),choke:Math.random()<0.2?1+Math.random()*2:-1,pops:[],endT:0,win:null,msg:''};
+ const o=opp(),h=S.hour,tOp=(7-2.6*o.drink-0.1*h)*(0.9+Math.random()*0.2)*(S.bribe==='af'?1.25:1)*(S.expert?0.85:1),need=S.ob?1.25:1;
+ const ex=S.expert;
+ G={k:'af',ex,gz:ex?0.045:GZ,yz:ex?0.1:YZ,pz:ex?0.012:0.018,spd:ex?1.45:1,t:-2.4,need,me:need,op:1,pos:0,dir:1,zone:zoneAway(0),lock:0,tOp,opNext:tOp/5*(0.8+Math.random()*0.4),choke:Math.random()<0.2?1+Math.random()*2:-1,pops:[],endT:0,win:null,msg:''};
  mode='af';
 }
 function afDisp(){const j=S.zat>40&&G.t>0?Math.sin(G.t*9.3)*0.04*(S.zat-40)/60:0;return Math.max(0,Math.min(1,G.pos+j))}
@@ -518,7 +573,7 @@ function upAF(dt){
  if(g.endT>0){g.endT-=dt;if(g.endT<=0)finishDuel(g.win,g.msg);return}
  g.t+=dt;if(g.t<0)return;
  const sweep=1-0.4*S.zat/100;
- g.pos+=g.dir*dt/sweep;if(g.pos>1){g.pos=2-g.pos;g.dir=-1}if(g.pos<0){g.pos=-g.pos;g.dir=1}
+ g.pos+=g.dir*dt*g.spd/sweep;if(g.pos>1){g.pos=2-g.pos;g.dir=-1}if(g.pos<0){g.pos=-g.pos;g.dir=1}
  g.lock=Math.max(0,g.lock-dt);
  if(g.choke>0&&g.t>g.choke){g.choke=-1;g.opNext+=0.8;pop(opp().name+' verslikt zich!',W*0.7,H*0.16,'#ffd27a')}
  g.opNext-=dt;
@@ -527,8 +582,9 @@ function upAF(dt){
 function tapAF(){
  const g=G;if(g.t<0||g.lock>0||g.endT>0)return;
  const p=afDisp(),d=Math.abs(p-g.zone);
- if(d<=GZ){g.me-=0.25;pop('Grote slok!',W*0.3,H*0.16,'#8fd0f2');g.zone=zoneAway(p)}
- else if(d<=YZ){g.me-=0.12;pop('Slokje',W*0.3,H*0.16,'#ffffff');g.zone=zoneAway(p)}
+ if(d<=g.pz){const b=g.ex?30:15;S.bonus+=b;g.me-=0.3;pop('Perfect! +'+b,W*0.3,H*0.16,'#ffd27a');g.zone=zoneAway(p);render()}
+ else if(d<=g.gz){g.me-=0.25;pop('Grote slok!',W*0.3,H*0.16,'#8fd0f2');g.zone=zoneAway(p)}
+ else if(d<=g.yz){g.me-=0.12;pop('Slokje',W*0.3,H*0.16,'#ffffff');g.zone=zoneAway(p)}
  else{g.lock=0.45;pop('Gemorst!',W*0.3,H*0.16,'#ff6b81')}
  if(g.me<=0.001){g.me=0;endAF(true)}
 }
@@ -537,7 +593,8 @@ function endAF(win){const g=G,o=opp();g.win=win;g.endT=1.5;S.zat=Math.min(100,S.
 /* ---------- bakken stapelen ---------- */
 function startStack(){
  const o=opp(),target=Math.max(5,Math.min(13,Math.round(4+o.stack*6+S.hour*0.4+(Math.random()*2-1))+(S.ob?1:0))),w=Math.max(70,Math.min(120,W*0.18));
- G={k:'stack',w,h:w*0.5,tol:S.bribe==='stack'?0.72:0.5,target,cs:[{x:W/2}],cur:{x:w,dir:1},drop:null,lives:3,cam:0,debris:[],pops:[],endT:0,win:null,msg:'',t:0};
+ const ex=S.expert;
+ G={k:'stack',ex,spd:ex?1.35:1,w,h:w*0.5,tol:(S.bribe==='stack'?0.72:0.5)*(ex?0.75:1),target:target+(ex?1:0),cs:[{x:W/2}],cur:{x:w,dir:1},drop:null,lives:3,cam:0,debris:[],pops:[],endT:0,win:null,msg:'',t:0};
  mode='stack';
 }
 function stX(){const g=G,lo=g.w/2+8,hi=W-g.w/2-8,wob=S.zat>25?Math.sin(g.t*2.7)*g.w*0.3*(S.zat-25)/75:0;return Math.max(lo,Math.min(hi,g.cur.x+wob))}
@@ -549,7 +606,7 @@ function upStack(dt){
  g.debris=g.debris.filter(d=>H*0.84+g.cam+d.wy<H+200);
  if(g.endT>0){g.endT-=dt;if(g.endT<=0)finishDuel(g.win,g.msg);return}
  if(g.drop){g.drop.p+=dt/0.22;if(g.drop.p>=1)land();return}
- const sp=g.w*(2.4+0.12*n),lo=g.w/2+8,hi=W-g.w/2-8;
+ const sp=g.w*(2.4+0.12*n)*g.spd,lo=g.w/2+8,hi=W-g.w/2-8;
  g.cur.x+=g.cur.dir*sp*dt;if(g.cur.x>hi){g.cur.x=hi;g.cur.dir=-1}if(g.cur.x<lo){g.cur.x=lo;g.cur.dir=1}
 }
 function tapStack(){const g=G;if(g.drop||g.endT>0)return;g.drop={x:stX(),p:0}}
@@ -564,7 +621,7 @@ function land(){
   if(g.lives<=0)endStack(false,`Drie bakken naast de stapel. ${o.name} blijft met ${g.target} bakken de hoogste.`);
   return;
  }
- let nx=x;if(Math.abs(dx)<g.w*0.06){nx=top.x;pop('Perfect!',nx,H*0.25,'#8fd0f2')}
+ let nx=x;if(Math.abs(dx)<g.w*(g.ex?0.05:0.06)){nx=top.x;const b=g.ex?20:10;S.bonus+=b;render();pop('Perfect! +'+b,nx,H*0.25,'#ffd27a')}
  cs.push({x:nx});
  for(let k=0;k<cs.length-1;k++){let s=0;for(let j=k+1;j<cs.length;j++)s+=cs[j].x;const com=s/(cs.length-1-k);if(Math.abs(com-cs[k].x)>half(k)){topple(k,Math.sign(com-cs[k].x)||1);return}}
  const m=cs.length-1;
@@ -736,7 +793,7 @@ function drawAF(){
  cx.fillStyle='rgba(255,255,255,.12)';rr(cx,x0,by,bw,bh,bh/2);cx.fill();
  cx.save();rr(cx,x0,by,bw,bh,bh/2);cx.clip();
  const zl=(a,b,col)=>{const l=Math.max(0,a),r=Math.min(1,b);cx.fillStyle=col;cx.fillRect(x0+l*bw,by,(r-l)*bw,bh)};
- zl(g.zone-YZ,g.zone+YZ,'rgba(255,210,122,.6)');zl(g.zone-GZ,g.zone+GZ,'#8fd0f2');
+ zl(g.zone-g.yz,g.zone+g.yz,'rgba(255,210,122,.6)');zl(g.zone-g.gz,g.zone+g.gz,'#8fd0f2');zl(g.zone-0.004,g.zone+0.004,'#ffffff');
  cx.restore();
  const mx=x0+afDisp()*bw;
  if(S.zat>55&&!RM){cx.globalAlpha=0.35;marker(mx+Math.sin(T*2.3)*bw*0.05,by,bh,'#fff');cx.globalAlpha=1}
@@ -744,7 +801,7 @@ function drawAF(){
  const fs=Math.min(30,W*0.065);
  if(g.t<0){const n=Math.ceil((-g.t-0.6)/0.6);pill(n>=1?String(n):'Ad fundum!',W/2,H*0.38,fs)}
  else if(g.endT>0)pill(g.win?'Gewonnen!':'Verloren',W/2,H*0.38,fs);
- else if(g.t<2.5)pill('Tik in het blauwe vak',W/2,H*0.38,Math.min(18,W*0.04));
+ else if(g.t<2.5)pill(g.ex?'Expert: mik op de witte lijn':'Tik in het blauwe vak',W/2,H*0.38,Math.min(18,W*0.04));
  drawPops();
 }
 function crate(x,y,w,h,bottles){const k=me().cols,dark=k[k.length-1],mid=k.length>2?k[1]:k[0],lite=k[0];
@@ -800,7 +857,7 @@ const ro=new ResizeObserver(fit);ro.observe(cv);
 if(document.fonts)document.fonts.ready.then(()=>{if(W)buildScene()});
 
 /* ---------- boot ---------- */
-function route(){({start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd}[S.phase]||showStart)()}
+function route(){({start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd,wheel:()=>showWheel('')}[S.phase]||showStart)()}
 function setClub(id){if(!C[id]||id===ME||(S&&S.phase!=='start'&&S.phase!=='end'))return;ME=id;buildNight();S=fresh();try{localStorage.setItem('eiermarkt-club',id)}catch(e){}render();$('inc').innerHTML=incRows();if(SC)buildScene()}
 function start(){
  try{const c=localStorage.getItem('eiermarkt-club');if(C[c]){ME=c;buildNight()}}catch(e){}
