@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koning van de Eiermarkt</title>
+<meta name="description" content="Browserspel waarin je als Brugse studentenclub één nacht op de Eiermarkt in Brugge duels speelt tegen SDA, MELK, Ad Omnes, Brihos, Aethyra en De Zwoane. Je wint met ad fundum, bakken stapelen en het grootste rondje geven, en beheert je kas, omkoperij en zatmeter. Getekend nachtelijk plein met trapgevels, de cafés Ambiorix en The Pick, clubvlaggen, een klassement en inkomsten per uur. Partyspel, arcadespel, studentenspel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2257;--deep:#071638;--panel:#11306e;--ink:#fff;--soft:#bcd0ef;--acc:#8fd0f2;--hot:#ff6b81;--line:rgba(255,255,255,.14)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Pirata One',Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-top:24px;padding-bottom:16px}
+header div{max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px}
+h1{font-size:clamp(38px,6vw,52px)}
+header p{margin:0;color:var(--soft);max-width:62ch}
+</style>
+<header class="band"><div><h1>Koning van de Eiermarkt</h1><p>Zeven clubs, één nacht lang, op het plein tussen de Ambiorix en The Pick.</p><div id="acct" class="acct"></div></div></header>
+
+<style>
+main{max-width:1300px;margin:auto;padding-bottom:36px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 310px;align-items:start}}
+.console{background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#hud{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px}
+.chip{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.chip strong{font-variant-numeric:tabular-nums}
+#clock{font-weight:700}
+.zat{flex:1 1 180px;max-width:300px}
+.meter{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden;min-width:60px}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+#stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#050f2e}
+@media(max-width:640px){#stage{aspect-ratio:3/4;min-height:440px}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#ov{position:absolute;inset:0;display:flex;overflow:auto;padding:14px;background:rgba(4,12,34,.45)}
+#ov[hidden]{display:none}
+.card{margin:auto;width:min(480px,100%);background:rgba(12,36,90,.97);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.card h2{font-size:clamp(32px,5vw,40px);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card p{margin:8px 0;color:var(--soft)}
+.card .kick{margin:0 0 4px;color:var(--acc);font-weight:500}
+.disc{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin-top:10px;display:grid;gap:4px}
+.disc span{color:var(--soft)}
+.warn{color:var(--hot)!important;font-weight:500}
+.ok{color:var(--acc)!important;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--acc);color:#071638;font-weight:700;cursor:pointer}
+.btn:hover:not(:disabled){background:#b5e3fa}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35)}
+.btn.alt:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.flag{display:inline-flex;flex-direction:column;flex:none;width:26px;height:18px;border-radius:3px;overflow:hidden;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.card h2 .flag{width:34px;height:24px}
+.flag b{flex:1}
+.list{margin:10px 0 0;padding-left:20px;color:var(--soft)}
+.list li{margin:4px 0}
+.list strong{color:var(--ink)}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item>span{flex:1}
+.bid{display:grid;justify-items:start;gap:2px;margin-top:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px}
+.bid strong{font-size:44px;line-height:1.05}
+.log{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:var(--soft)}
+.log li{padding:2px 0}
+aside{display:grid;gap:18px}
+@media(min-width:640px) and (max-width:999px){aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px}
+.panel h3{margin:0 0 8px 4px;font-size:18px}
+.panel>p{margin:8px 4px 4px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rows li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}
+.rows .now,.rows .me{background:rgba(143,208,242,.16)}
+.rows .t{width:42px;flex:none;color:var(--soft);font-variant-numeric:tabular-nums;font-size:14px}
+.rows .n{flex:1;line-height:1.25}
+.rows .k{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.rows .r{font-weight:700;font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+.rows .win{color:var(--acc)}.rows .loss{color:var(--hot)}
+.card .rows{margin-top:10px}
+.inc li{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 10px;padding:5px 8px}
+.inc .n{display:flex;align-items:center;gap:8px}
+.inc .bar{grid-column:1/-1;height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.inc .bar i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.inc .me .bar i{background:#fff}
+.acct{margin-left:auto;display:flex;gap:8px;align-items:center}
+.acct .btn{min-height:40px;padding:8px 14px}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--soft)}
+select,input{font:inherit;color:var(--ink);background:#0b2257;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:9px 12px;min-height:44px}
+select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer}
+.tabs{display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap}
+.tabs button{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer;font-size:14px}
+.tabs button[aria-selected=true]{background:rgba(143,208,242,.2);color:var(--ink);border-color:rgba(143,208,242,.5)}
+#lb .r{min-width:44px}
+dialog{border:1px solid var(--line);border-radius:16px;background:#0c245a;color:var(--ink);padding:20px;width:min(440px,calc(100% - 24px));box-shadow:0 18px 50px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,12,34,.7)}
+dialog h2{font-size:34px;margin-bottom:8px}
+dialog p{color:var(--soft);margin:8px 0}
+.field{display:grid;gap:4px;margin-top:12px}
+.field span{font-size:14px;color:var(--soft)}
+.err{color:var(--hot);font-weight:500;min-height:1.5em;margin:10px 0 0}
+</style>
+<main class="band">
+  <section class="console" aria-label="Spel">
+    <div id="hud">
+      <span class="chip" id="clock">22:00</span>
+      <span class="chip">Kas <strong id="cash">€270</strong></span>
+      <span class="chip zat">Zatmeter <span class="meter"><i id="zbar"></i></span><strong id="zval">15%</strong></span>
+      <span class="chip">Punten <strong id="pts">0</strong></span>
+    </div>
+    <div id="stage">
+      <canvas id="cv" aria-label="De Eiermarkt bij nacht"></canvas>
+      <div id="ov"><div class="card" id="card"><h2>Eén nacht op de Eiermarkt</h2><p>Het plein wordt klaargezet…</p></div></div>
+    </div>
+  </section>
+  <aside>
+    <section class="panel" aria-labelledby="lbh"><h3 id="lbh">Klassement van alle spelers</h3>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-lb="week">Week</button><button role="tab" aria-selected="false" data-lb="seizoen">Seizoen</button><button role="tab" aria-selected="false" data-lb="clubs">Clubs</button></div>
+      <ol class="rows" id="lb"><li><span class="n small">Klassement laden…</span></li></ol>
+      <p class="small" id="lbnote"></p>
+    </section>
+    <section class="panel"><h3>Programma van de nacht</h3><ol class="rows" id="prog"></ol></section>
+    <section class="panel"><h3>Stand van deze nacht</h3><ol class="rows" id="rank"></ol><p class="small">Bij gelijke punten wint de club met de dikste kas.</p></section>
+    <section class="panel"><h3>Geld per uur</h3><ol class="rows inc" id="inc"></ol></section>
+  </aside>
+</main>
+
+<style>
+.help{background:var(--deep);padding-block:clamp(28px,4vw,56px)}
+.help>div{max-width:1300px;margin:auto}
+.help h2{font-size:clamp(32px,5vw,44px);margin-bottom:16px}
+.hgrid{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.hgrid h3{margin:0 0 4px;font-size:18px}
+.hgrid p{margin:0;color:var(--soft)}
+</style>
+<section class="band help"><div>
+  <h2>Zo win je de nacht</h2>
+  <div class="hgrid">
+    <div><h3>Ad fundum</h3><p>Tik of druk op spatie als het streepje in het blauwe vak staat: dat is een grote slok. In de gele rand neem je een slokje, ernaast mors je en verlies je even tijd. Hoe zatter, hoe sneller en wiebeliger het streepje.</p></div>
+    <div><h3>Bakken stapelen</h3><p>Laat de bakken van je club op elkaar vallen en bouw hoger dan je tegenstander. Mik je te ver naast, dan valt de bak. Drie keer naast, of een toren die te scheef staat, en je verliest.</p></div>
+    <div><h3>Het grootste rondje</h3><p>Om beurten bieden op een rondje voor het hele plein. Je betaalt alleen als je wint. Met een sprong van €50 schrik je de tegenstander soms af.</p></div>
+    <div><h3>Geld en drank</h3><p>Elk uur komt er geld bij in elke kas, en KringBrugge verdient veruit het snelst. Speel je met een armere club, dan is het moeilijker, maar tellen je punten zwaarder. Met dat geld koop je omkoperij en frieten. Frieten en water halen je zatmeter omlaag, en op 100% laat de portier je niet meer binnen.</p></div>
+  </div>
+</div></section>
+
+<section class="band help" id="privacy"><div>
+  <h2>Privacy</h2>
+  <div class="hgrid">
+    <div><h3>Wat we bewaren</h3><p>Als je een account maakt, bewaren we je e-mailadres, je spelersnaam, je club en je scores. Meer niet.</p></div>
+    <div><h3>Wie het ziet</h3><p>Je spelersnaam, je club en je scores staan in het openbare klassement. Je e-mailadres ziet niemand anders.</p></div>
+    <div><h3>Waar en waarom</h3><p>De gegevens staan bij Supabase, de dienst achter de accounts, en dienen alleen voor dit spel. We verkopen of delen niets.</p></div>
+    <div><h3>Alles wissen</h3><p>Via je profiel verwijder je je account met alle scores, op elk moment en meteen. Vragen? Spreek KringBrugge aan.</p></div>
+  </div>
+</div></section>
+<dialog id="accdlg"><div id="accbody"></div></dialog>
+<script src="supabase.js"></script>
+<script>
+const SB_URL='https://bkrqdqhvbnrjpyrtsqcm.supabase.co',SB_KEY='sb_publishable_--YbUp5gLR1AIwF8drL6-A_mtMJJI2a',GOOGLE_LOGIN=false;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const ACC={user:null,profile:null};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dlg=document.getElementById('accdlg'),body=document.getElementById('accbody');
+let dlgMode='login',lbTab='week',lbTimer=null;
+function clubOpts(sel){return GAME.clubs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}
+function clubName(id){const c=GAME.clubs.find(c=>c.id===id||c.name===id);return c?c.name:id}
+function clubOf(name){return GAME.clubs.find(c=>c.name===name)}
+function renderAcct(){
+ const el=document.getElementById('acct');
+ if(!sb){el.innerHTML='';return}
+ if(ACC.profile){const c=clubOf(ACC.profile.club);el.innerHTML=`<button class="btn alt" id="accbtn">${c?GAME.flagH(c):''} ${esc(ACC.profile.username)}</button>`}
+ else if(ACC.user)el.innerHTML='<button class="btn" id="accbtn">Profiel maken</button>';
+ else el.innerHTML='<button class="btn" id="accbtn">Aanmelden</button>';
+ document.getElementById('accbtn').onclick=()=>openAccount();
+}
+function openAccount(mode){
+ if(!sb)return;
+ dlgMode=mode||(ACC.profile?'profile':ACC.user?'new':'login');
+ drawDlg();if(!dlg.open)dlg.showModal();
+}
+function drawDlg(msg=''){
+ if(dlgMode==='login'||dlgMode==='signup'){
+  const su=dlgMode==='signup';
+  body.innerHTML=`<h2>${su?'Account maken':'Aanmelden'}</h2>
+  <p>${su?'Met een account komen je scores in het klassement en speel je verder op elke gsm of pc.':'Welkom terug op de Eiermarkt.'}</p>
+  <form id="authf">
+   <label class="field"><span>E-mailadres</span><input type="email" name="email" autocomplete="email" required></label>
+   <label class="field"><span>Wachtwoord${su?' (minstens 8 tekens)':''}</span><input type="password" name="pw" autocomplete="${su?'new-password':'current-password'}" minlength="${su?8:1}" required></label>
+   <p class="err" id="aerr">${esc(msg)}</p>
+   <div class="row"><button class="btn" type="submit">${su?'Account maken':'Aanmelden'}</button><button class="btn alt" type="button" data-close>Sluiten</button></div>
+  </form>
+  ${GOOGLE_LOGIN?'<div class="row"><button class="btn alt" id="gbtn" type="button">Verder met Google</button></div>':''}
+  <p class="small">${su?'Al een account? <button class="linkbtn" data-mode="login">Aanmelden</button>':'Nog geen account? <button class="linkbtn" data-mode="signup">Account maken</button>'}</p>`;
+  body.querySelector('#authf').onsubmit=async e=>{
+   e.preventDefault();const fd=new FormData(e.target),email=fd.get('email').trim(),pw=fd.get('pw');
+   const b=e.target.querySelector('[type=submit]');b.disabled=true;
+   const r=su?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+   b.disabled=false;
+   if(r.error){body.querySelector('#aerr').textContent=authErr(r.error);return}
+   if(su&&!r.data.session){body.querySelector('#aerr').textContent='Account gemaakt. Bevestig eerst je e-mailadres via de mail die je kreeg.';return}
+  };
+  const g=body.querySelector('#gbtn');if(g)g.onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+ }else if(dlgMode==='new'){
+  body.innerHTML=`<h2>Kies je naam en club</h2>
+  <p>Je spelersnaam staat in het klassement. Van club wisselen kan later maar één keer per seizoen.</p>
+  <form id="proff">
+   <label class="field"><span>Spelersnaam (3 tot 20 tekens: letters, cijfers, spatie, punt, - of _)</span><input name="u" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_ .\\-]+" autocomplete="nickname"></label>
+   <label class="field"><span>Club</span><select name="c">${clubOpts(GAME.me)}</select></label>
+   <p class="small">Armere clubs hebben het moeilijker en scoren daarom zwaarder.</p>
+   <p class="err" id="aerr">${esc(msg)}</p>
+   <div class="row"><button class="btn" type="submit">Opslaan</button><button class="btn alt" type="button" data-logout>Afmelden</button></div>
+  </form>`;
+  body.querySelector('#proff').onsubmit=async e=>{
+   e.preventDefault();const fd=new FormData(e.target),u=fd.get('u').trim(),c=clubName(fd.get('c'));
+   const r=await sb.from('profiles').insert({id:ACC.user.id,username:u,club:c}).select().single();
+   if(r.error){body.querySelector('#aerr').textContent=r.error.code==='23505'?'Die spelersnaam is al bezet. Kies een andere.':'Opslaan lukte niet: '+r.error.message;return}
+   ACC.profile=r.data;afterProfile();dlg.close();
+  };
+ }else if(dlgMode==='profile'){
+  const p=ACC.profile,c=clubOf(p.club);
+  body.innerHTML=`<h2>${c?GAME.flagH(c):''} ${esc(p.username)}</h2>
+  <p>Je speelt voor <strong>${esc(p.club)}</strong>.</p>
+  <form id="clubf">
+   <label class="field"><span>Van club wisselen (één keer per seizoen)</span><select name="c">${clubOpts(c&&c.id)}</select></label>
+   <p class="err" id="aerr">${esc(msg)}</p>
+   <div class="row"><button class="btn alt" type="submit">Club wisselen</button></div>
+  </form>
+  <div class="row"><button class="btn" type="button" data-close>Sluiten</button><button class="btn alt" type="button" data-logout>Afmelden</button><button class="btn alt" type="button" data-mode="delete">Account verwijderen</button></div>`;
+  body.querySelector('#clubf').onsubmit=async e=>{
+   e.preventDefault();const nc=clubName(new FormData(e.target).get('c'));if(nc===p.club)return;
+   const r=await sb.from('profiles').update({club:nc}).eq('id',p.id).select().single();
+   if(r.error){drawDlg(r.error.message.includes('seizoen')?'Je bent dit seizoen al eens van club gewisseld.':'Wisselen lukte niet: '+r.error.message);return}
+   ACC.profile=r.data;afterProfile();drawDlg('Gewisseld naar '+nc+'.');
+  };
+ }else if(dlgMode==='delete'){
+  body.innerHTML=`<h2>Account verwijderen?</h2>
+  <p>Je account, je spelersnaam en al je scores worden meteen en voorgoed gewist. Dit kan je niet ongedaan maken.</p>
+  <p class="err" id="aerr">${esc(msg)}</p>
+  <div class="row"><button class="btn" type="button" id="delyes" style="background:var(--hot)">Ja, alles verwijderen</button><button class="btn alt" type="button" data-mode="profile">Terug</button></div>`;
+  body.querySelector('#delyes').onclick=async()=>{
+   const r=await sb.rpc('delete_my_account');
+   if(r.error){drawDlg('Verwijderen lukte niet: '+r.error.message);return}
+   await sb.auth.signOut();dlg.close();
+  };
+ }
+}
+body.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-close],[data-logout],[data-mode]');if(!t)return;
+ if(t.hasAttribute('data-close'))dlg.close();
+ else if(t.hasAttribute('data-logout')){await sb.auth.signOut();dlg.close()}
+ else{dlgMode=t.dataset.mode;drawDlg()}
+});
+function authErr(e){
+ const m=(e.message||'').toLowerCase();
+ if(m.includes('invalid login'))return 'E-mailadres of wachtwoord klopt niet.';
+ if(m.includes('already registered')||m.includes('already been registered'))return 'Er bestaat al een account met dit e-mailadres. Meld je aan.';
+ if(m.includes('password'))return 'Kies een sterker wachtwoord van minstens 8 tekens.';
+ if(m.includes('rate')||m.includes('too many'))return 'Even te veel pogingen. Probeer het over een paar minuten opnieuw.';
+ if(m.includes('email'))return 'Dit e-mailadres lijkt niet te kloppen.';
+ return 'Dat lukte niet: '+e.message;
+}
+async function loadProfile(){
+ if(!ACC.user){ACC.profile=null;afterProfile();return}
+ const r=await sb.from('profiles').select('*').eq('id',ACC.user.id).maybeSingle();
+ if(r.error){renderAcct();const el=document.getElementById('acct');el.insertAdjacentHTML('afterbegin','<span class="small warn">Profiel laden lukte niet.</span>');console.error(r.error);return}
+ ACC.profile=r.data||null;afterProfile();
+ if(!ACC.profile&&!r.error)openAccount('new');
+}
+function afterProfile(){
+ renderAcct();
+ if(ACC.profile){const c=clubOf(ACC.profile.club);if(c)GAME.setClub(c.id)}
+ if(GAME.phase==='start')GAME.showStart();
+ loadLb();
+}
+async function submitNight(){
+ if(!ACC.profile)return;
+ const msg=t=>{const el=document.getElementById('savemsg');if(el)el.textContent=t};
+ const S=GAME.state,{score}=GAME.nightScore(),secs=Math.round((Date.now()-S.t0)/1000);
+ const r=await sb.rpc('submit_score',{p_night:1,p_score:score,p_seconds:secs});
+ if(r.error){msg('Niet opgeslagen: '+r.error.message);return}
+ const lb=await sb.rpc('leaderboard',{p_period:'week',p_limit:10000});
+ const mine=(lb.data||[]).find(x=>x.user_id===ACC.user.id);
+ msg(mine?`Opgeslagen. Je staat op plaats ${mine.rank} in het weekklassement met ${mine.total} punten.`:'Opgeslagen.');
+ loadLb();
+}
+async function loadLb(){
+ const ol=document.getElementById('lb'),note=document.getElementById('lbnote');
+ if(!sb){ol.innerHTML='<li><span class="n small">Klassement niet beschikbaar.</span></li>';return}
+ const tab=lbTab;let rows,err;
+ if(tab==='clubs'){const r=await sb.rpc('club_leaderboard');rows=r.data;err=r.error}
+ else{const r=await sb.rpc('leaderboard',{p_period:tab,p_limit:10});rows=r.data;err=r.error}
+ if(tab!==lbTab)return;
+ if(err){ol.innerHTML='<li><span class="n small">Klassement kon niet geladen worden.</span></li>';note.textContent='';return}
+ if(!rows||!rows.length){ol.innerHTML=`<li><span class="n small">${tab==='week'?'Nog niemand deze week. Word jij de eerste?':'Nog geen scores dit seizoen.'}</span></li>`;note.textContent='';return}
+ const myClub=ACC.profile&&ACC.profile.club;
+ ol.innerHTML=rows.map(x=>{const c=clubOf(x.club),mine=tab==='clubs'?x.club===myClub:ACC.user&&x.user_id===ACC.user.id;
+  return `<li class="${mine?'me':''}"><span class="t">${x.rank}.</span>${c?GAME.flagH(c):''}<span class="n">${esc(tab==='clubs'?x.club:x.username)}${tab==='clubs'?`<br><span class="small">${x.players} ${x.players==1?'speler':'spelers'}</span>`:''}</span><span class="r">${x.total}</span></li>`}).join('');
+ note.textContent=tab==='week'?'Begint elke maandag opnieuw. Je beste score per nacht telt.':tab==='seizoen'?'Loopt het hele semester.':'Som van de tien beste spelers per club, dit seizoen.';
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;lbTab=b.dataset.lb;document.querySelectorAll('[data-lb]').forEach(x=>x.setAttribute('aria-selected',x===b));loadLb()});
+function initAccounts(){
+ renderAcct();
+ if(!sb){loadLb();return}
+ sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;if((u&&u.id)===(ACC.user&&ACC.user.id)&&ev!=='SIGNED_IN')return;ACC.user=u;setTimeout(loadProfile,0)});
+ loadLb();lbTimer=setInterval(()=>{if(!document.hidden)loadLb()},60000);
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CLUBS=[
+ {id:'kb',short:'KRING',name:'KringBrugge',cols:['#ffffff','#8fd0f2','#0f2c6b'],kas:270,inc:90,drink:.6,stack:.6,mult:1,trait:'De rijkste club van Brugge, en dat laten ze graag zien.'},
+ {id:'zwo',short:'ZWOANE',name:'De Zwoane',cols:['#1f8a4c','#ffffff','#1d4fa8'],kas:90,inc:30,drink:.65,stack:.6,mult:1.2,trait:'De op één na rijkste club van Brugge, en ze willen die titel van KringBrugge afpakken.'},
+ {id:'bri',short:'BRIHOS',name:'Brihos',cols:['#1f8a4c','#ffffff','#6b2fa0'],kas:30,inc:10,drink:.55,stack:.55,mult:1.4,trait:'Een bescheiden kas, maar ze bieden alsof hun leven ervan afhangt.'},
+ {id:'aet',short:'AETHYRA',name:'Aethyra',cols:['#c8102e','#111111'],kas:24,inc:8,drink:.72,stack:.65,mult:1.5,trait:'Rood en zwart, en ze geven nooit op. De snelste drinkers van The Pick.'},
+ {id:'ado',short:'AD OMNES',name:'Ad Omnes',cols:['#8fd0f2','#ffffff','#8fd0f2'],kas:15,inc:5,drink:.6,stack:.5,mult:1.6,trait:'Komen met de hele bende uit The Pick afgezakt.'},
+ {id:'sda',short:'SDA',name:'SDA',cols:['#13235b','#f5c518','#c8102e'],kas:3,inc:1,drink:.55,stack:.45,mult:2,trait:'De buren in de Ambiorix. Bijna geen geld, dus ze moeten het van hun dorst hebben.'},
+ {id:'melk',short:'MELK',name:'MELK',cols:['#f4a6c6','#ffffff','#7a4a2a'],kas:3,inc:1,drink:.5,stack:.55,mult:2,trait:'Een lege kas, maar verrassend stevig op de been.'},
+];
+const C={};CLUBS.forEach(c=>C[c.id]=c);
+const HOURS=['22:00','23:00','00:00','01:00','02:00','03:00'],PATTERN=['af','stack','bid','bid','stack','af'];
+let ME='kb',NIGHT=[];
+const me=()=>C[ME];
+function buildNight(){
+ const order=ME==='kb'?['sda','melk','bri','zwo','ado','aet']:CLUBS.filter(c=>c.id!==ME).sort((a,b)=>a.inc-b.inc||a.name.localeCompare(b.name)).map(c=>c.id);
+ NIGHT=order.map((id,i)=>({t:HOURS[i],opp:id,g:PATTERN[i]}));
+}
+buildNight();
+const GAMES={
+ af:{name:'Ad fundum',how:'Tik (of spatie) als het streepje in het blauwe vak staat. Gele rand is een slokje, ernaast is morsen.',bribe:{name:'Tapper omkopen',desc:'Hun pint wordt een kwart voller getapt.',cost:50},theirs:'heeft de tapper omgekocht: jouw pint wordt extra vol getapt.'},
+ stack:{name:'Bakken stapelen',how:'Tik om de bak te laten vallen en bouw hoger dan je tegenstander. Drie keer naast of een scheve toren is verloren.',bribe:{name:'Stevige bakken',desc:'Je bakken blijven staan, ook als je verder naast mikt.',cost:40},theirs:'heeft betere bakken gekocht: hun toren is een bak hoger.'},
+ bid:{name:'Het grootste rondje',how:'Bied om beurten op een rondje voor het hele plein. Je betaalt alleen als je wint.',bribe:{name:'Happy hour regelen',desc:'Win je, dan betaal je maar de helft van je bod.',cost:30}},
+};
+const FOOD=[{name:'Glas water',cost:4,z:10},{name:'Pak friet met mayonaise',cost:9,z:25},{name:'Friet met stoofvleessaus',cost:15,z:40}];
+const AI_BRIBE=20;
+const flagH=c=>`<span class="flag">${c.cols.map(k=>`<b style="background:${k}"></b>`).join('')}</span>`;
+const opp=()=>C[NIGHT[S.hour].opp];
+let S,G=null,mode='plaza',W=0,H=0,DPR=1,SC=null,T=0,last=0;
+
+function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now()}}
+const RANK_BONUS=[0,200,100,50];
+function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=S.res.filter(r=>r&&r.win).length;return{rank,wins,score:Math.round((wins*100+(RANK_BONUS[rank]||0)+Math.floor(Math.max(0,S.kas[ME])/5))*me().mult)}}
+
+/* ---------- panels ---------- */
+function standings(){return CLUBS.slice().sort((a,b)=>S.pts[b.id]-S.pts[a.id]||S.kas[b.id]-S.kas[a.id])}
+function rankRows(){return standings().map((c,i)=>`<li class="${c.id===ME?'me':''}"><span class="t">${i+1}.</span>${flagH(c)}<span class="n">${c.name}</span><span class="k">€${S.kas[c.id]}</span><span class="r">${S.pts[c.id]}</span></li>`).join('')}
+function render(){
+ const h=Math.min(S.hour,5);
+ $('clock').textContent=S.phase==='end'?'04:00':NIGHT[h].t;
+ $('cash').textContent='€'+S.kas[ME];
+ const z=Math.round(S.zat);$('zval').textContent=z+'%';const zb=$('zbar');zb.style.width=z+'%';zb.style.background=z>=75?'var(--hot)':'var(--acc)';
+ $('pts').textContent=S.pts[ME];
+ $('prog').innerHTML=NIGHT.map((n,i)=>{const o=C[n.opp],r=S.res[i],cur=i===S.hour&&S.phase!=='start'&&S.phase!=='end'&&!r;
+  return`<li class="${cur?'now':''}"><span class="t">${n.t}</span>${flagH(o)}<span class="n">${o.name}<br><span class="small">${GAMES[n.g].name}</span></span><span class="r ${r?(r.win?'win':'loss'):''}">${r?(r.win?'winst':'verlies'):cur?'nu':''}</span></li>`}).join('');
+ $('rank').innerHTML=rankRows();
+}
+function incRows(){return CLUBS.slice().sort((a,b)=>b.inc-a.inc).map(c=>`<li class="${c.id===ME?'me':''}"><span class="n">${flagH(c)} ${c.name}</span><span class="r">€${c.inc}</span><span class="bar"><i style="width:${Math.max(1.5,c.inc/90*100)}%"></i></span></li>`).join('')}
+
+/* ---------- overlay cards ---------- */
+const ov=$('ov'),card=$('card');
+function show(html){card.innerHTML=html;ov.hidden=false;const b=card.querySelector('.btn:not(:disabled)');if(b)b.focus({preventScroll:true})}
+function hide(){ov.hidden=true}
+const KEY=()=>'eiermarkt-best-'+ME;
+function best(){try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch(e){return null}}
+
+function showStart(){
+ const b=best(),m=me(),locked=!!(ACC.profile);
+ show(`<h2>Eén nacht op de Eiermarkt</h2>
+ <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein.</p>
+ ${locked?'':`<label class="pick">Speel voor <select id="clubpick">${CLUBS.map(c=>`<option value="${c.id}" ${c.id===ME?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}</select></label>`}
+ <ul class="list">
+  <li><strong>Geld.</strong> ${m.name} verdient €${m.inc} per uur en begint met €${m.kas}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
+  <li><strong>Drank.</strong> Elk ad fundum doet je zatmeter stijgen. Op 100% laat de portier je niet meer binnen.</li>
+  <li><strong>Punten.</strong> 3 per gewonnen duel. Wie om 4u bovenaan staat, is Koning van de Eiermarkt.</li>
+  <li><strong>Score.</strong> Gewonnen duels, je plaats en je kas tellen mee, maal x${m.mult} voor ${m.name}. Armere clubs hebben het moeilijker en scoren daarom zwaarder.</li>
+ </ul>
+ ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
+ ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
+ <div class="row"><button class="btn" data-act="begin">Start de nacht</button></div>`);
+ const sel=card.querySelector('#clubpick');if(sel)sel.addEventListener('change',()=>{setClub(sel.value);showStart()});
+}
+function showIntro(){
+ const n=NIGHT[S.hour],o=C[n.opp],g=GAMES[n.g],blocked=S.zat>=100,cheap=Math.min(...FOOD.map(f=>f.cost));
+ show(`<p class="kick">${n.t} · duel ${S.hour+1} van 6${S.hour===5?' · de finale':''}</p>
+ <h2>${flagH(o)} ${o.name}</h2>
+ <p>${o.trait}</p>
+ <div class="disc"><strong>${g.name}</strong><span>${g.how}</span></div>
+ ${S.ob?`<p class="warn">${o.name} ${g.theirs}</p>`:''}
+ ${S.bribe===n.g?`<p class="ok">Gekocht: ${g.bribe.name}. ${g.bribe.desc}</p>`:''}
+ ${blocked?`<p class="warn">De portier laat je niet meer binnen met een zatmeter van 100%. Haal eerst iets aan de frituur.</p>`:S.zat>=75?`<p class="warn">Je zatmeter staat hoog. Dat maakt het duel moeilijker.</p>`:''}
+ <div class="row">
+  <button class="btn" data-act="go" ${blocked?'disabled':''}>Start het duel</button>
+  <button class="btn alt" data-act="shop">Naar de frituur</button>
+  ${S.bribe!==n.g?`<button class="btn alt" data-act="bribe" ${S.kas[ME]<g.bribe.cost?'disabled':''}>${g.bribe.name} · €${g.bribe.cost}</button>`:''}
+  ${blocked&&S.kas[ME]<cheap?`<button class="btn alt" data-act="forfeit">Opgeven</button>`:''}
+ </div>
+ ${S.bribe!==n.g?`<p class="small">${g.bribe.name}: ${g.bribe.desc}</p>`:''}`);
+}
+function showShop(){
+ show(`<h2>De frituur</h2><p>Iets eten of een glas water haalt je zatmeter omlaag. In kas: €${S.kas[ME]}. Zatmeter: ${Math.round(S.zat)}%.</p>
+ <div>${FOOD.map((f,i)=>`<div class="item"><span><strong>${f.name}</strong><br><span class="small">zatmeter −${f.z}%</span></span><button class="btn alt" data-act="eat" data-i="${i}" ${S.kas[ME]<f.cost||S.zat<=0?'disabled':''}>€${f.cost}</button></div>`).join('')}</div>
+ <div class="row"><button class="btn" data-act="back">Terug naar het plein</button></div>`);
+}
+function showResult(){
+ const r=S.res[S.hour],o=opp();
+ show(`<h2>${r.win?'Gewonnen!':'Verloren'}</h2>
+ <p>${r.msg}</p>
+ <p class="${r.win?'ok':'warn'}">${r.win?`+3 punten voor ${me().name}.`:`+3 punten voor ${o.name}.`}</p>
+ <div class="disc"><strong>Elders op het plein</strong>${r.others.map(([w,l])=>`<span>${flagH(C[w])} ${C[w].name} won van ${C[l].name}</span>`).join('')}</div>
+ <div class="row"><button class="btn" data-act="next">${S.hour<5?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button></div>
+ ${S.hour<5?`<p class="small">Om ${NIGHT[S.hour+1].t} komt er €${me().inc} bij in de kas van ${me().name}.</p>`:''}`);
+}
+function showEnd(){
+ const t=standings(),{rank,wins,score}=nightScore(),b=best();
+ show(`<h2>${rank===1?'Koning van de Eiermarkt!':`Plaats ${rank} van 7`}</h2>
+ <p>${rank===1?`${me().name} sluit de nacht af als baas van de Eiermarkt: ${wins} van de 6 duels gewonnen en nog €${S.kas[ME]} in kas.`:`${t[0].name} gaat met de kroon naar huis. ${me().name} won ${wins} van de 6 duels en heeft nog €${S.kas[ME]} in kas. Volgende week revanche.`}</p>
+ <ol class="rows">${rankRows()}</ol>
+ <div class="disc"><strong>Score van deze nacht: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
+ ${b?`<p class="small">Jouw beste nacht met ${me().name}: score ${b.score||'?'}, plaats ${b.rank}.</p>`:''}
+ <div class="row"><button class="btn" data-act="again">Nog een nacht</button>${ACC.user?'':'<button class="btn alt" data-act="login">Aanmelden</button>'}</div>`);
+}
+function save(){const{rank,wins,score}=nightScore();try{const b=best();if(!b||score>(b.score||0))localStorage.setItem(KEY(),JSON.stringify({rank,wins,score}))}catch(e){}}
+
+/* ---------- flow ---------- */
+function hourStart(){
+ const n=NIGHT[S.hour];S.ob=false;S.bribe=null;
+ if(n.g!=='bid'&&S.kas[n.opp]>=AI_BRIBE&&Math.random()<0.75){S.kas[n.opp]-=AI_BRIBE;S.ob=true}
+}
+function act(a,i){
+ if(a==='login'){openAccount();return}
+ if(a==='begin'||a==='again'){if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();S.phase='intro';hourStart();render();showIntro();return}
+ if(a==='shop'){S.phase='shop';showShop();return}
+ if(a==='back'){S.phase='intro';showIntro();return}
+ if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showShop()}return}
+ if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();showIntro()}return}
+ if(a==='go'){if(S.zat>=100)return;S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
+ if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
+ if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);S.phase='intro';hourStart();render();showIntro()}return}
+ if(a==='bid'){myBid(+i);return}
+ if(a==='pass'){myPass();return}
+}
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b.dataset.i)});
+
+function finishDuel(win,msg){
+ const h=S.hour,oid=NIGHT[h].opp;
+ if(win)S.pts[ME]+=3;else S.pts[oid]+=3;
+ const rest=CLUBS.filter(c=>c.id!==ME&&c.id!==oid);
+ for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+ const spend=c=>{const s=S.kas[c.id]>=10?Math.round(S.kas[c.id]*0.3):0;S.kas[c.id]-=s;return s};
+ const others=[];
+ for(let i=0;i+1<rest.length;i+=2){const a=rest[i],b=rest[i+1];const sa=a.drink+a.stack+Math.random()*1.4+spend(a)/50,sb=b.drink+b.stack+Math.random()*1.4+spend(b)/50;const w=sa>=sb?a:b,l=w===a?b:a;S.pts[w.id]+=3;others.push([w.id,l.id])}
+ S.res[h]={win,msg,others};
+ G=null;mode='plaza';S.phase='result';render();showResult();
+}
+
+/* ---------- bidding ---------- */
+function startBid(){
+ const o=opp(),max=Math.floor(S.kas[o.id]*(0.75+Math.random()*0.25)/5)*5;
+ G={k:'bid',cur:0,lead:null,turn:'me',max,lastInc:0,log:[`${o.name} heeft €${S.kas[o.id]} in kas.`],over:false};
+ mode='bid';showBid();
+}
+function showBid(){
+ const o=opp(),b=G,lead=b.lead==='me'?C[ME]:b.lead==='op'?o:null;
+ show(`<h2>Het grootste rondje</h2>
+ <p>${flagH(C[ME])} ${me().name} tegen ${flagH(o)} ${o.name}. Wie legt het meest op de toog voor een rondje voor de hele Eiermarkt?</p>
+ <div class="bid"><span class="small">Hoogste bod</span><strong>€${b.cur}</strong><span>${lead?flagH(lead)+' '+lead.name:'Nog niemand'}</span></div>
+ ${S.bribe==='bid'?`<p class="ok">Happy hour geregeld: win je, dan betaal je de helft.</p>`:''}
+ <ul class="log">${b.log.slice(-4).map(l=>`<li>${l}</li>`).join('')}</ul>
+ ${b.over?'':b.turn==='me'?`<div class="row">${[10,25,50].map(i=>`<button class="btn" data-act="bid" data-i="${i}" ${b.cur+i>S.kas[ME]?'disabled':''}>Bied €${b.cur+i}</button>`).join('')}<button class="btn alt" data-act="pass">${b.cur?'Passen':'Laat ze maar'}</button></div><p class="small">In kas: €${S.kas[ME]}. Je betaalt alleen als je wint.</p>`:`<p class="small">${o.name} denkt na…</p>`}`);
+}
+function myBid(inc){
+ const b=G;if(!b||b.k!=='bid'||b.over||b.turn!=='me')return;
+ const nb=b.cur+inc;if(nb>S.kas[ME])return;
+ b.cur=nb;b.lead='me';b.turn='op';b.lastInc=inc;b.log.push(`Jij biedt €${nb}.`);showBid();
+ setTimeout(()=>aiBid(b),900+Math.random()*700);
+}
+function aiBid(b){
+ if(G!==b||b.over)return;
+ const o=opp();let why='';
+ if(b.lastInc>=50&&b.cur>0.5*b.max&&Math.random()<0.35)why='schrok van je bod';
+ else if(b.cur+10>b.max)why='kon niet meer volgen';
+ if(why){b.over=true;b.log.push(`${o.name} past.`);showBid();
+  setTimeout(()=>{if(G!==b)return;const pay=S.bribe==='bid'?Math.round(b.cur/2):b.cur;S.kas[ME]-=pay;S.zat=Math.min(100,S.zat+6);finishDuel(true,`${me().name} gaf een rondje voor het hele plein en betaalde €${pay}. ${o.name} ${why}.`)},1100);return}
+ const inc=[10,10,10,20,20,30][Math.floor(Math.random()*6)],nb=Math.min(b.max,b.cur+inc);
+ b.cur=nb;b.lead='op';b.turn='me';b.log.push(`${o.name} biedt €${nb}.`);
+ if(nb>0.8*b.max)b.log.push(`${o.name} kijkt nerveus in de portemonnee…`);
+ showBid();
+}
+function myPass(){
+ const b=G;if(!b||b.k!=='bid'||b.over||b.turn!=='me')return;
+ const o=opp(),amt=b.cur||10;b.over=true;b.log.push('Jij past.');showBid();
+ setTimeout(()=>{if(G!==b)return;S.kas[o.id]=Math.max(0,S.kas[o.id]-amt);finishDuel(false,`${o.name} gaf het rondje van €${amt}. Het plein juicht voor hen.`)},900);
+}
+
+/* ---------- ad fundum ---------- */
+const GZ=0.09,YZ=0.2;
+function zoneAway(p){let z;do{z=0.12+Math.random()*0.76}while(Math.abs(z-p)<0.25);return z}
+function startAF(){
+ const o=opp(),h=S.hour,tOp=(7-2.6*o.drink-0.1*h)*(0.9+Math.random()*0.2)*(S.bribe==='af'?1.25:1),need=S.ob?1.25:1;
+ G={k:'af',t:-2.4,need,me:need,op:1,pos:0,dir:1,zone:zoneAway(0),lock:0,tOp,opNext:tOp/5*(0.8+Math.random()*0.4),choke:Math.random()<0.2?1+Math.random()*2:-1,pops:[],endT:0,win:null,msg:''};
+ mode='af';
+}
+function afDisp(){const j=S.zat>40&&G.t>0?Math.sin(G.t*9.3)*0.04*(S.zat-40)/60:0;return Math.max(0,Math.min(1,G.pos+j))}
+function upAF(dt){
+ const g=G;
+ if(g.endT>0){g.endT-=dt;if(g.endT<=0)finishDuel(g.win,g.msg);return}
+ g.t+=dt;if(g.t<0)return;
+ const sweep=1-0.4*S.zat/100;
+ g.pos+=g.dir*dt/sweep;if(g.pos>1){g.pos=2-g.pos;g.dir=-1}if(g.pos<0){g.pos=-g.pos;g.dir=1}
+ g.lock=Math.max(0,g.lock-dt);
+ if(g.choke>0&&g.t>g.choke){g.choke=-1;g.opNext+=0.8;pop(opp().name+' verslikt zich!',W*0.7,H*0.16,'#ffd27a')}
+ g.opNext-=dt;
+ if(g.opNext<=0){g.op-=0.2*(0.85+Math.random()*0.3);g.opNext=g.tOp/5*(0.8+Math.random()*0.4);if(g.op<=0){g.op=0;endAF(false)}}
+}
+function tapAF(){
+ const g=G;if(g.t<0||g.lock>0||g.endT>0)return;
+ const p=afDisp(),d=Math.abs(p-g.zone);
+ if(d<=GZ){g.me-=0.25;pop('Grote slok!',W*0.3,H*0.16,'#8fd0f2');g.zone=zoneAway(p)}
+ else if(d<=YZ){g.me-=0.12;pop('Slokje',W*0.3,H*0.16,'#ffffff');g.zone=zoneAway(p)}
+ else{g.lock=0.45;pop('Gemorst!',W*0.3,H*0.16,'#ff6b81')}
+ if(g.me<=0.001){g.me=0;endAF(true)}
+}
+function endAF(win){const g=G,o=opp();g.win=win;g.endT=1.5;S.zat=Math.min(100,S.zat+18);render();g.msg=win?`Je pint was leeg na ${g.t.toFixed(1)} seconden, sneller dan ${o.name}.`:`${o.name} zette het lege glas als eerste op de toog.`}
+
+/* ---------- bakken stapelen ---------- */
+function startStack(){
+ const o=opp(),target=Math.max(5,Math.min(13,Math.round(4+o.stack*6+S.hour*0.4+(Math.random()*2-1))+(S.ob?1:0))),w=Math.max(70,Math.min(120,W*0.18));
+ G={k:'stack',w,h:w*0.5,tol:S.bribe==='stack'?0.72:0.5,target,cs:[{x:W/2}],cur:{x:w,dir:1},drop:null,lives:3,cam:0,debris:[],pops:[],endT:0,win:null,msg:'',t:0};
+ mode='stack';
+}
+function stX(){const g=G,lo=g.w/2+8,hi=W-g.w/2-8,wob=S.zat>25?Math.sin(g.t*2.7)*g.w*0.3*(S.zat-25)/75:0;return Math.max(lo,Math.min(hi,g.cur.x+wob))}
+function upStack(dt){
+ const g=G;g.t+=dt;
+ const n=g.cs.length-1;
+ g.cam+=(Math.max(0,(n+2.2)*g.h-0.66*H)-g.cam)*Math.min(1,dt*4);
+ for(const d of g.debris){d.vy+=1500*dt;d.x+=d.vx*dt;d.wy+=d.vy*dt;d.rot+=d.vr*dt}
+ g.debris=g.debris.filter(d=>H*0.84+g.cam+d.wy<H+200);
+ if(g.endT>0){g.endT-=dt;if(g.endT<=0)finishDuel(g.win,g.msg);return}
+ if(g.drop){g.drop.p+=dt/0.22;if(g.drop.p>=1)land();return}
+ const sp=g.w*(2.4+0.12*n),lo=g.w/2+8,hi=W-g.w/2-8;
+ g.cur.x+=g.cur.dir*sp*dt;if(g.cur.x>hi){g.cur.x=hi;g.cur.dir=-1}if(g.cur.x<lo){g.cur.x=lo;g.cur.dir=1}
+}
+function tapStack(){const g=G;if(g.drop||g.endT>0)return;g.drop={x:stX(),p:0}}
+function land(){
+ const g=G,o=opp(),cs=g.cs,n=cs.length-1,x=g.drop.x;g.drop=null;
+ const half=k=>k===0?g.w*(0.65+g.tol-0.5):g.w*g.tol;
+ const top=cs[n],dx=x-top.x;
+ if(Math.abs(dx)>half(n)){
+  const s=Math.sign(dx)||1;
+  g.debris.push({x,wy:-(n+1)*g.h,vx:s*220,vy:-120,rot:0,vr:s*5});
+  g.lives--;pop('Naast!',x,H*0.25,'#ff6b81');
+  if(g.lives<=0)endStack(false,`Drie bakken naast de stapel. ${o.name} blijft met ${g.target} bakken de hoogste.`);
+  return;
+ }
+ let nx=x;if(Math.abs(dx)<g.w*0.06){nx=top.x;pop('Perfect!',nx,H*0.25,'#8fd0f2')}
+ cs.push({x:nx});
+ for(let k=0;k<cs.length-1;k++){let s=0;for(let j=k+1;j<cs.length;j++)s+=cs[j].x;const com=s/(cs.length-1-k);if(Math.abs(com-cs[k].x)>half(k)){topple(k,Math.sign(com-cs[k].x)||1);return}}
+ const m=cs.length-1;
+ if(m>g.target)endStack(true,`Een toren van ${m} bakken, eentje meer dan ${o.name}.`);
+}
+function topple(k,s){
+ const g=G,cs=g.cs,had=cs.length-1;
+ for(let j=cs.length-1;j>k;j--)g.debris.push({x:cs[j].x,wy:-j*g.h,vx:s*(100+50*(j-k)),vy:-60,rot:0,vr:s*(1.5+Math.random()*1.5)});
+ cs.length=k+1;pop('Omver!',W/2,H*0.25,'#ff6b81');
+ endStack(false,`Je toren van ${had} bakken helde te ver over en viel om.`);
+}
+function endStack(win,msg){const g=G;g.win=win;g.msg=msg;g.endT=1.6;S.zat=Math.min(100,S.zat+4);render()}
+
+/* ---------- input ---------- */
+function tap(){if(!G)return;if(mode==='af')tapAF();else if(mode==='stack')tapStack()}
+cv.addEventListener('pointerdown',e=>{if(mode==='af'||mode==='stack'){e.preventDefault();tap()}});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.key===' '||e.key==='Enter')&&(mode==='af'||mode==='stack')){e.preventDefault();if(!e.repeat)tap()}});
+function pop(txt,x,y,col){if(G&&G.pops)G.pops.push({txt,x,y,col,a:0})}
+
+/* ---------- drawing helpers ---------- */
+function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function label(t,x,y,size,col='#fff',align='center'){cx.font=`700 ${size}px Rubik, system-ui, sans-serif`;cx.fillStyle=col;cx.textAlign=align;cx.textBaseline='middle';cx.fillText(t,x,y)}
+function pill(t,x,y,size){cx.font=`700 ${size}px Rubik, system-ui, sans-serif`;const w=cx.measureText(t).width+size*1.6,h=size*2;cx.fillStyle='rgba(7,22,56,.88)';rr(cx,x-w/2,y-h/2,w,h,h/2);cx.fill();label(t,x,y,size)}
+function dim(a){cx.fillStyle=`rgba(4,12,34,${a})`;cx.fillRect(-40,-40,W+80,H+80)}
+function flagC(x,y,w,h,cols){cols.forEach((k,i)=>{cx.fillStyle=k;cx.fillRect(x,y+h*i/cols.length,w,h/cols.length+0.5)});cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=1;cx.strokeRect(x,y,w,h)}
+function rng(seed){return()=>((seed=(seed*16807)%2147483647)-1)/2147483646}
+
+/* ---------- the square ---------- */
+function facPath(g,f,top){
+ const{x,w}=f;g.beginPath();g.moveTo(x,SC.hz);g.lineTo(x,top);
+ if(f.step){const s=4,dx=w/(2*s+2),dy=w*0.45/(s+1);let px=x,py=top;for(let i=0;i<s;i++){py-=dy;g.lineTo(px,py);px+=dx;g.lineTo(px,py)}py-=dy;g.lineTo(px,py);const rx=x+w-(px-x);g.lineTo(rx,py);let qx=rx,qy=py;for(let i=0;i<s;i++){qy+=dy;g.lineTo(qx,qy);qx+=dx;g.lineTo(qx,qy)}g.lineTo(x+w,top)}
+ else g.lineTo(x+w,top);
+ g.lineTo(x+w,SC.hz);g.closePath();
+}
+function buildScene(){
+ const r=rng(11),hz=H*0.6,fac=[],bricks=['#5b2a33','#4c2530','#663238','#552b3d','#432434'];let x=-12;
+ while(x<W){const fw=Math.max(88,Math.min(170,W*(0.13+r()*0.06)));fac.push({x,w:fw,h:H*(0.26+r()*0.14),step:r()<0.7,col:bricks[Math.floor(r()*5)],lit:Array.from({length:16},()=>r()<0.45)});x+=fw}
+ const amb=1,pick=Math.max(2,fac.length-2);
+ Object.assign(fac[amb],{cafe:'AMBIORIX',clubs:['kb','sda'],h:Math.max(fac[amb].h,H*0.34)});
+ Object.assign(fac[pick],{cafe:'THE PICK',clubs:['zwo','aet','bri','ado','melk'],h:Math.max(fac[pick].h,H*0.36)});
+ SC={hz,fac,amb,pick,fx:W/2,fy:hz+(H-hz)*0.4,crowd:[]};
+ const ax=fac[amb].x+fac[amb].w/2,px=fac[pick].x+fac[pick].w/2,k=W<520?0.6:1,frx=Math.min(W*0.1,H*0.13);
+ const coats=['#262c45','#2f2a3c','#1f3350','#3a3142'],skins=['#f1c9a5','#e0ac85','#c98e66','#8d5a3b'];
+ const put=(id,n,c0,spread)=>{for(let i=0;i<Math.max(1,Math.round(n*k));i++){const y=hz+(H-hz)*(0.14+r()*0.78);let xx=c0+(r()-0.5)*spread;if(Math.abs(xx-SC.fx)<frx*1.5&&Math.abs(y-SC.fy)<(H-hz)*0.3)xx=SC.fx+(xx<SC.fx?-1:1)*frx*1.6;xx=Math.max(14,Math.min(W-14,xx));SC.crowd.push({c:id,x:xx,y,ph:r()*6.28,cheer:r()<0.45,coat:coats[Math.floor(r()*4)],skin:skins[Math.floor(r()*4)]})}};
+ put('kb',6,ax,W*0.28);put('sda',3,ax+W*0.05,W*0.2);
+ ['zwo','aet','bri','ado','melk'].forEach(id=>put(id,2,px,W*0.34));
+ SC.crowd.sort((a,b)=>a.y-b.y);
+ bg.width=cv.width;bg.height=cv.height;drawBg(r);
+}
+function drawBg(r){
+ const g=bx,{hz,fac}=SC;
+ g.setTransform(DPR,0,0,DPR,0,0);
+ let gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#050f2e');gr.addColorStop(1,'#1d3d82');g.fillStyle=gr;g.fillRect(0,0,W,hz+1);
+ g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<70;i++){const s=0.6+r()*1.3;g.fillRect(r()*W,r()*hz*0.55,s,s)}
+ const m=Math.min(W,H)*0.035,mx=W*0.14,my=H*0.11,halo=g.createRadialGradient(mx,my,m,mx,my,m*4);halo.addColorStop(0,'rgba(243,239,220,.25)');halo.addColorStop(1,'rgba(243,239,220,0)');g.fillStyle=halo;g.fillRect(mx-m*4,my-m*4,m*8,m*8);
+ g.fillStyle='#f3efdc';g.beginPath();g.arc(mx,my,m,0,7);g.fill();
+ // belfort in the distance
+ const bxc=W*0.63,bw=Math.max(30,Math.min(60,W*0.05)),bt=H*0.06;
+ g.fillStyle='#2a4a8e';
+ g.fillRect(bxc-bw/2,bt+H*0.16,bw,hz-bt-H*0.16);
+ g.fillRect(bxc-bw*0.6,bt+H*0.15,bw*1.2,H*0.015);
+ g.fillRect(bxc-bw*0.36,bt+H*0.05,bw*0.72,H*0.1);
+ g.beginPath();g.moveTo(bxc-bw*0.4,bt+H*0.05);g.lineTo(bxc,bt);g.lineTo(bxc+bw*0.4,bt+H*0.05);g.fill();
+ g.fillRect(bxc-bw*0.6,bt+H*0.12,bw*0.14,H*0.04);g.fillRect(bxc+bw*0.46,bt+H*0.12,bw*0.14,H*0.04);
+ g.fillStyle='rgba(255,255,255,.07)';g.fillRect(bxc-bw/2,bt+H*0.16,bw*0.18,hz-bt-H*0.16);
+ g.fillStyle='#ffd27a';g.beginPath();g.arc(bxc,bt+H*0.22,bw*0.16,0,7);g.fill();
+ // facades
+ const gfY=hz-H*0.1;
+ for(const f of fac){
+  const top=hz-f.h;
+  g.fillStyle=f.col;facPath(g,f,top);g.fill();
+  g.strokeStyle='rgba(255,220,190,.10)';g.lineWidth=2;g.stroke();
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(f.x+f.w*0.94,top,f.w*0.06,f.h);
+  if(f.step){g.fillStyle=f.lit[15]?'#ffcf7a':'#1a1430';g.fillRect(f.x+f.w/2-f.w*0.05,top-f.w*0.22,f.w*0.1,f.w*0.12)}
+  const cols=f.w>130?3:2,ww=f.w*0.16,wh=H*0.045;let kk=0;
+  for(let ri=0;ri<6;ri++)for(let ci=0;ci<cols;ci++){
+   const wx=f.x+f.w*(ci+0.5)/cols-ww/2,wy=top+H*0.03+ri*H*0.075;
+   if(wy+wh>gfY-H*0.055)continue;
+   const lit=f.lit[kk++%15];
+   g.fillStyle=lit?'#ffcf7a':'#1a1430';g.fillRect(wx,wy,ww,wh);
+   g.fillStyle='rgba(0,0,0,.35)';g.fillRect(wx+ww/2-1,wy,2,wh);g.fillRect(wx,wy+wh*0.45,ww,2);
+   g.fillStyle='rgba(255,255,255,.12)';g.fillRect(wx-1,wy+wh,ww+2,2);
+  }
+  if(f.cafe){
+   g.fillStyle='#14102a';g.fillRect(f.x+f.w*0.08,gfY-H*0.045,f.w*0.84,H*0.038);
+   g.fillStyle='#fff';g.font=`700 ${Math.min(H*0.026,f.w*0.11)}px Rubik, system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(f.cafe,f.x+f.w/2,gfY-H*0.025);
+   const wg=g.createLinearGradient(0,gfY,0,hz);wg.addColorStop(0,'#ffd88a');wg.addColorStop(1,'#f2a65a');g.fillStyle=wg;g.fillRect(f.x+f.w*0.08,gfY,f.w*0.56,H*0.095);
+   g.fillStyle='rgba(70,30,20,.55)';for(let i=0;i<4;i++){const sx=f.x+f.w*(0.14+i*0.13);g.beginPath();g.arc(sx,gfY+H*0.035,H*0.011,0,7);g.fill();g.fillRect(sx-H*0.011,gfY+H*0.047,H*0.022,H*0.05)}
+   g.fillStyle='#2a1a1a';g.fillRect(f.x+f.w*0.7,gfY+H*0.008,f.w*0.2,H*0.092);
+   g.fillStyle='#ffcf7a';g.fillRect(f.x+f.w*0.72,gfY+H*0.02,f.w*0.16,H*0.028);
+  }else{
+   g.fillStyle='#1d1528';g.fillRect(f.x+f.w*0.12,gfY+H*0.01,f.w*0.5,H*0.08);
+   g.fillStyle='#2a1a1a';g.fillRect(f.x+f.w*0.7,gfY+H*0.02,f.w*0.16,H*0.08);
+  }
+ }
+ // cobbles
+ gr=g.createLinearGradient(0,hz,0,H);gr.addColorStop(0,'#2a3866');gr.addColorStop(1,'#121c3c');g.fillStyle=gr;g.fillRect(0,hz,W,H-hz);
+ for(const i of[SC.amb,SC.pick]){const f=fac[i],lx=f.x+f.w*0.4,rg=g.createRadialGradient(lx,hz,0,lx,hz,f.w*1.2);rg.addColorStop(0,'rgba(255,200,110,.33)');rg.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=rg;g.fillRect(lx-f.w*1.3,hz,f.w*2.6,H-hz)}
+ g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
+ let y=hz+4,rh=3,row=0;
+ while(y<H){const cw=rh*2.2,off=(row%2)*cw/2;for(let xx=-off;xx<W;xx+=cw)g.strokeRect(xx+1,y,cw-2,rh-1);y+=rh;rh*=1.13;row++}
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,hz,W,4);
+ // fountain
+ const{fx,fy}=SC,rx=Math.min(W*0.1,H*0.13),ry=rx*0.3,sd=rx*0.26,cw=rx*0.16,ch=rx;
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(fx+rx*0.2,fy+sd+ry*0.4,rx*1.15,ry*1.2,0,0,7);g.fill();
+ g.fillStyle='#5f5c78';g.fillRect(fx-rx,fy,rx*2,sd);g.beginPath();g.ellipse(fx,fy+sd,rx,ry,0,0,Math.PI);g.fill();
+ g.fillStyle='rgba(255,255,255,.07)';g.fillRect(fx-rx,fy,rx*0.3,sd);
+ g.fillStyle='#a9a6c2';g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.fill();
+ const wg=g.createLinearGradient(0,fy-ry,0,fy+ry);wg.addColorStop(0,'#3a6fc0');wg.addColorStop(1,'#1d3f7d');g.fillStyle=wg;g.beginPath();g.ellipse(fx,fy,rx*0.86,ry*0.76,0,0,7);g.fill();
+ g.fillStyle='#8b88a6';g.fillRect(fx-cw/2,fy-ch,cw,ch);
+ g.fillStyle='#6d6a88';g.fillRect(fx+cw*0.1,fy-ch,cw*0.4,ch);
+ g.fillStyle='#a9a6c2';g.fillRect(fx-cw*0.9,fy-ch-cw*0.3,cw*1.8,cw*0.35);
+ g.beginPath();g.arc(fx,fy-ch-cw*0.75,cw*0.45,0,7);g.fill();
+ g.strokeStyle='rgba(160,200,255,.6)';g.lineWidth=1.5;for(const s of[-1,1]){g.beginPath();g.moveTo(fx+s*cw*0.5,fy-ch*0.6);g.quadraticCurveTo(fx+s*rx*0.45,fy-ch*0.7,fx+s*rx*0.6,fy);g.stroke()}
+}
+function banner(x,y,w,h,cols,ph){
+ const n=cols.length,sw=RM?0:Math.sin(T*1.7+ph)*w*0.12;
+ cx.fillStyle='#1a1424';cx.fillRect(x-w*0.12,y-3,w*1.24,4);
+ for(let s=0;s<n;s++){const y0=y+h*s/n,y1=y+h*(s+1)/n,o0=sw*s/n,o1=sw*(s+1)/n;cx.fillStyle=cols[s];cx.beginPath();cx.moveTo(x+o0,y0);cx.lineTo(x+w+o0,y0);cx.lineTo(x+w+o1,y1+0.5);cx.lineTo(x+o1,y1+0.5);cx.fill()}
+ cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.moveTo(x+w*0.7,y);cx.lineTo(x+w,y);cx.lineTo(x+w+sw,y+h);cx.lineTo(x+w*0.7+sw,y+h);cx.fill();
+ cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+w,y);cx.lineTo(x+w+sw,y+h);cx.lineTo(x+sw,y+h);cx.closePath();cx.stroke();
+}
+function banners(){for(const i of[SC.amb,SC.pick]){const f=SC.fac[i],top=SC.hz-f.h,ids=f.clubs,n=ids.length,bw=f.w*(n>2?0.15:0.22),gap=(f.w-n*bw)/(n+1);ids.forEach((id,j)=>banner(f.x+gap+(gap+bw)*j,top+f.h*0.16,bw,f.h*0.34,C[id].cols,j*1.3))}}
+function student(p){
+ const c=C[p.c],x=p.x,y=p.y,s=H*0.12*(0.7+0.55*(y-SC.hz)/(H-SC.hz)),bob=RM?0:Math.sin(T*2.2+p.ph)*s*0.015,k=c.cols;
+ cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x,y,s*0.2,s*0.05,0,0,7);cx.fill();
+ cx.fillStyle='#1b2036';cx.fillRect(x-s*0.1,y-s*0.36,s*0.08,s*0.36);cx.fillRect(x+s*0.02,y-s*0.36,s*0.08,s*0.36);
+ const by=y-s*0.76+bob;
+ cx.fillStyle=p.coat;rr(cx,x-s*0.15,by,s*0.3,s*0.44,s*0.08);cx.fill();
+ cx.save();rr(cx,x-s*0.15,by,s*0.3,s*0.44,s*0.08);cx.clip();
+ const lw=s*0.035;k.forEach((col,i)=>{const o=(i-(k.length-1)/2)*lw;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.moveTo(x-s*0.17+o,by);cx.lineTo(x+s*0.15+o,by+s*0.44);cx.stroke()});
+ cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(x-s*0.15,by,s*0.05,s*0.44);
+ cx.restore();
+ if(p.cheer){const a=RM?0:Math.sin(T*3+p.ph)*0.3,ex=x+s*0.22+Math.sin(a)*s*0.06,ey=by-s*0.1-Math.cos(a)*s*0.02;
+  cx.strokeStyle=p.coat;cx.lineWidth=s*0.07;cx.lineCap='round';cx.beginPath();cx.moveTo(x+s*0.12,by+s*0.08);cx.lineTo(ex,ey);cx.stroke();
+  cx.fillStyle='#f2b134';cx.fillRect(ex-s*0.04,ey-s*0.12,s*0.08,s*0.12);cx.fillStyle='#fff6df';cx.fillRect(ex-s*0.045,ey-s*0.145,s*0.09,s*0.035)}
+ const hy=by-s*0.1;
+ cx.fillStyle=p.skin;cx.beginPath();cx.arc(x,hy,s*0.11,0,7);cx.fill();
+ cx.fillStyle=k[k.length-1];cx.beginPath();cx.ellipse(x,hy-s*0.085,s*0.13,s*0.055,0,0,7);cx.fill();
+ cx.fillStyle=k[0];cx.fillRect(x-s*0.12,hy-s*0.075,s*0.24,s*0.03);
+ cx.fillStyle='#111';cx.fillRect(x-s*0.02,hy-s*0.048,s*0.15,s*0.022);
+}
+function drawPlaza(shift){cx.save();cx.translate(0,shift);cx.drawImage(bg,0,0,W,H);banners();for(const p of SC.crowd)student(p);cx.restore()}
+
+/* ---------- minigame drawing ---------- */
+function glass(x,base,gw,gh,level,club){
+ const wt=gw,wb=gw*0.74,top=base-gh,r0=wt*0.75;
+ club.cols.forEach((k,i)=>{cx.fillStyle=k;cx.beginPath();cx.ellipse(x,base+4,r0*(1-i*0.22),r0*0.22*(1-i*0.22),0,0,7);cx.fill()});
+ const path=()=>{cx.beginPath();cx.moveTo(x-wt/2,top);cx.lineTo(x-wb/2,base);cx.lineTo(x+wb/2,base);cx.lineTo(x+wt/2,top);cx.closePath()};
+ path();cx.fillStyle='rgba(255,255,255,.08)';cx.fill();
+ cx.save();path();cx.clip();
+ const fh=gh*0.94*Math.max(0,level),fy=base-fh;
+ const g=cx.createLinearGradient(x-wt/2,0,x+wt/2,0);g.addColorStop(0,'#f7b733');g.addColorStop(1,'#d98a12');cx.fillStyle=g;cx.fillRect(x-wt,fy,wt*2,fh+2);
+ if(level>0.01){cx.fillStyle='#fff8e7';cx.fillRect(x-wt,fy-gh*0.07,wt*2,gh*0.07);
+  cx.fillStyle='rgba(255,255,255,.45)';for(let i=0;i<7;i++){const by=base-((T*60+i*37)%Math.max(1,fh));cx.beginPath();cx.arc(x-wb*0.3+((i*29)%10)/10*wb*0.6,by,1.6,0,7);cx.fill()}}
+ cx.restore();
+ path();cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=2;cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.3)';cx.lineWidth=4;cx.beginPath();cx.moveTo(x-wt*0.36,top+gh*0.08);cx.lineTo(x-wb*0.36,base-gh*0.1);cx.stroke();
+ label(club.name,x,base+r0*0.22+20,Math.min(20,W*0.04));
+}
+function marker(x,y,h,col){cx.fillStyle=col;cx.fillRect(x-2,y-6,4,h+12);cx.beginPath();cx.moveTo(x-8,y-13);cx.lineTo(x+8,y-13);cx.lineTo(x,y-4);cx.fill()}
+function drawPops(){if(!G)return;for(const p of G.pops){cx.globalAlpha=Math.max(0,1-p.a);label(p.txt,p.x,p.y-p.a*40,Math.min(26,W*0.05),p.col)}cx.globalAlpha=1}
+function drawAF(){
+ const g=G,o=opp();
+ drawPlaza(0);dim(0.62);
+ const gw=Math.min(W*0.2,140),gh=Math.min(H*0.46,gw*2.2),base=H*0.66;
+ glass(W*0.3,base,gw,gh,g.me/g.need,C[ME]);glass(W*0.7,base,gw,gh,g.op,o);
+ const x0=W*0.12,bw=W*0.76,by=H*0.85,bh=Math.max(18,H*0.045);
+ cx.fillStyle='rgba(255,255,255,.12)';rr(cx,x0,by,bw,bh,bh/2);cx.fill();
+ cx.save();rr(cx,x0,by,bw,bh,bh/2);cx.clip();
+ const zl=(a,b,col)=>{const l=Math.max(0,a),r=Math.min(1,b);cx.fillStyle=col;cx.fillRect(x0+l*bw,by,(r-l)*bw,bh)};
+ zl(g.zone-YZ,g.zone+YZ,'rgba(255,210,122,.6)');zl(g.zone-GZ,g.zone+GZ,'#8fd0f2');
+ cx.restore();
+ const mx=x0+afDisp()*bw;
+ if(S.zat>55&&!RM){cx.globalAlpha=0.35;marker(mx+Math.sin(T*2.3)*bw*0.05,by,bh,'#fff');cx.globalAlpha=1}
+ marker(mx,by,bh,g.lock>0?'#ff6b81':'#fff');
+ const fs=Math.min(30,W*0.065);
+ if(g.t<0){const n=Math.ceil((-g.t-0.6)/0.6);pill(n>=1?String(n):'Ad fundum!',W/2,H*0.38,fs)}
+ else if(g.endT>0)pill(g.win?'Gewonnen!':'Verloren',W/2,H*0.38,fs);
+ else if(g.t<2.5)pill('Tik in het blauwe vak',W/2,H*0.38,Math.min(18,W*0.04));
+ drawPops();
+}
+function crate(x,y,w,h,bottles){const k=me().cols,dark=k[k.length-1],mid=k.length>2?k[1]:k[0],lite=k[0];
+ if(bottles){for(let i=0;i<4;i++){const bp=x+w*(0.16+i*0.205);cx.fillStyle='#5a3312';cx.fillRect(bp,y-h*0.3,w*0.09,h*0.34);cx.fillStyle='#d9b23a';cx.fillRect(bp-1,y-h*0.36,w*0.09+2,h*0.08)}}
+ cx.fillStyle=dark;rr(cx,x,y,w,h,h*0.12);cx.fill();
+ cx.fillStyle=mid;cx.globalAlpha=.55;rr(cx,x+w*0.05,y+h*0.12,w*0.9,h*0.76,h*0.08);cx.fill();cx.globalAlpha=1;
+ cx.fillStyle=lite;cx.fillRect(x+w*0.22,y+h*0.52,w*0.56,h*0.26);
+ cx.fillStyle='#071638';cx.font=`700 ${h*0.17}px Rubik, system-ui, sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(me().short,x+w/2,y+h*0.655);
+ cx.fillStyle='#071638';rr(cx,x+w*0.36,y+h*0.2,w*0.28,h*0.18,h*0.09);cx.fill();
+ cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(x+3,y+1,w-6,2);
+ cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(x+w*0.9,y+h*0.1,w*0.08,h*0.82);
+}
+function drawStack(){
+ const g=G,o=opp(),w=g.w,h=g.h,n=g.cs.length-1,gy=H*0.84+g.cam,px=g.cs[0].x;
+ drawPlaza(g.cam*0.35);dim(0.55);
+ if(gy<H){cx.fillStyle='#16234a';cx.fillRect(0,gy+h*0.3,W,H)}
+ cx.fillStyle='#5e3b1c';cx.fillRect(px-w*0.6,gy+h*0.1,w*0.16,h*0.2);cx.fillRect(px-w*0.08,gy+h*0.1,w*0.16,h*0.2);cx.fillRect(px+w*0.44,gy+h*0.1,w*0.16,h*0.2);
+ cx.fillStyle='#b07a42';cx.fillRect(px-w*0.65,gy,w*1.3,h*0.1);
+ for(let j=1;j<=n;j++)crate(g.cs[j].x-w/2,gy-j*h,w,h,j===n);
+ let ty=gy-g.target*h;const up=ty<34;if(up)ty=34;
+ cx.setLineDash([8,6]);cx.strokeStyle='rgba(255,255,255,.65)';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,ty);cx.lineTo(W,ty);cx.stroke();cx.setLineDash([]);
+ const fs=Math.min(15,W*0.036),tl=`${o.name}: ${g.target} bakken${up?' (hoger)':''}`;
+ cx.font=`700 ${fs}px Rubik, system-ui, sans-serif`;const tw=cx.measureText(tl).width;
+ cx.fillStyle='rgba(7,22,56,.88)';rr(cx,W-tw-fs*3.4-10,ty-fs*1.1,tw+fs*3.4,fs*2.2,fs*1.1);cx.fill();
+ flagC(W-tw-fs*2.6-10,ty-fs*0.45,fs*1.3,fs*0.9,o.cols);label(tl,W-14,ty,fs,'#fff','right');
+ const hy=gy-(n+2.2)*h;
+ if(g.drop){const ly=gy-(n+1)*h;crate(g.drop.x-w/2,hy+(ly-hy)*g.drop.p*g.drop.p,w,h,true)}
+ else if(g.endT<=0)crate(stX()-w/2,hy,w,h,true);
+ for(const d of g.debris){cx.save();cx.translate(d.x,gy+d.wy+h/2);cx.rotate(d.rot);crate(-w/2,-h/2,w,h,false);cx.restore()}
+ pill(`Hoogte ${n} · nog ${g.lives} ${g.lives===1?'kans':'kansen'}`,W/2,H-22,Math.min(15,W*0.036));
+ if(g.endT>0)pill(g.win?'Gewonnen!':'Verloren',W/2,H*0.4,Math.min(30,W*0.065));
+ else if(g.t<3&&n===0)pill('Tik of spatie: bak laten vallen',W/2,H*0.5,Math.min(16,W*0.038));
+ drawPops();
+}
+
+/* ---------- loop ---------- */
+function update(dt){
+ if(G&&G.pops){for(const p of G.pops)p.a+=dt;G.pops=G.pops.filter(p=>p.a<1)}
+ if(mode==='af'&&G)upAF(dt);else if(mode==='stack'&&G)upStack(dt);
+}
+function draw(){
+ cx.setTransform(DPR,0,0,DPR,0,0);
+ cx.fillStyle='#050f2e';cx.fillRect(0,0,W,H);
+ const amp=!RM&&S.zat>30?(S.zat-30)/70*6:0;
+ cx.save();
+ if(amp){cx.translate(W/2+Math.sin(T*1.3)*amp,H/2+Math.cos(T*1.1)*amp*0.5);cx.rotate(Math.sin(T*0.9)*amp*0.003);cx.scale(1.03,1.03);cx.translate(-W/2,-H/2)}
+ if(mode==='af'&&G)drawAF();else if(mode==='stack'&&G)drawStack();else{drawPlaza(0);if(mode==='bid')dim(0.3)}
+ cx.restore();
+}
+function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;T+=dt;if(W&&H&&SC&&S){update(dt);draw()}requestAnimationFrame(loop)}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildScene()}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+if(document.fonts)document.fonts.ready.then(()=>{if(W)buildScene()});
+
+/* ---------- boot ---------- */
+function route(){({start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd}[S.phase]||showStart)()}
+function setClub(id){if(!C[id]||id===ME||(S&&S.phase!=='start'&&S.phase!=='end'))return;ME=id;buildNight();S=fresh();try{localStorage.setItem('eiermarkt-club',id)}catch(e){}render();$('inc').innerHTML=incRows();if(SC)buildScene()}
+function start(){
+ try{const c=localStorage.getItem('eiermarkt-club');if(C[c]){ME=c;buildNight()}}catch(e){}
+ S=fresh();render();$('inc').innerHTML=incRows();route();requestAnimationFrame(loop);
+}
+window.GAME={clubs:CLUBS,flagH,act,setClub,get state(){return S},get phase(){return S&&S.phase},route,showStart,nightScore,get me(){return ME}};
+start();
+}
+initAccounts();
+</script>
+</body>
+</html>
