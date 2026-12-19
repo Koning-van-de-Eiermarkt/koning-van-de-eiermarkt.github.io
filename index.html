@@ -144,7 +144,7 @@ dialog p{color:var(--soft);margin:8px 0}
     </section>
     <section class="panel"><h3>Programma van de nacht</h3><ol class="rows" id="prog"></ol></section>
     <section class="panel"><h3>Stand van deze nacht</h3><ol class="rows" id="rank"></ol><p class="small">Bij gelijke punten wint de club met de dikste kas.</p></section>
-    <section class="panel"><h3>Geld per uur</h3><ol class="rows inc" id="inc"></ol></section>
+    <section class="panel"><h3>Geld van de clubs</h3><ol class="rows inc" id="inc"></ol></section>
   </aside>
 </main>
 
@@ -159,17 +159,17 @@ dialog p{color:var(--soft);margin:8px 0}
 <section class="band help"><div>
   <h2>Zo win je de nacht</h2>
   <div class="hgrid">
-    <div><h3>Rondlopen op de Eiermarkt</h3><p>Je loopt zelf over het plein met de pijltjes, WASD of ZQSD, of je tikt waar je heen wil. Je tegenstander van het uur wacht elk uur ergens anders op het plein, een gele pijl wijst de weg. In de Ambiorix, De Pick, de frituur en Student Village vind je opdrachten: druk E of tik op het café om binnen te gaan.</p></div>
-    <div><h3>Cantus in 't Cachot</h3><p>In de kelder van Student Village zing je één keer per uur mee met de cantus. Tik de vallende tegels precies op de lijn, met D, F, J en K of met je vinger. Elke juiste tegel speelt een noot, en je verdient bonuspunten. Maar tussen de liederen gaat er een ad fundum rond.</p></div>
+    <div><h3>Rondlopen op de Eiermarkt</h3><p>Je loopt zelf over het plein met de pijltjes, WASD of ZQSD, of je tikt waar je heen wil. Je tegenstander van de nacht wacht telkens ergens anders op het plein, een gele pijl wijst de weg. In de Ambiorix, De Pick, de frituur en Student Village vind je opdrachten: druk E of tik op het café om binnen te gaan.</p></div>
+    <div><h3>Cantus in 't Cachot</h3><p>In de kelder van Student Village zing je één keer per nacht mee met de cantus. Tik de vallende tegels precies op de lijn, met D, F, J en K of met je vinger. Elke juiste tegel speelt een noot, en je verdient bonuspunten. Maar tussen de liederen gaat er een ad fundum rond.</p></div>
     <div><h3>Evenementen</h3><p>Na elke drie nachten volgt een evenement, altijd in dezelfde volgorde: Student Welcome, Bruges Street Soccer, Galabal De Zwoane, Galabal KringBrugge en de Beiaard Cantus. Elk evenement is een eigen spel, en je score telt mee in het klassement.</p></div>
     <div><h3>Ad fundum</h3><p>Tik of druk op spatie als het streepje in het blauwe vak staat: dat is een grote slok. In de gele rand neem je een slokje, ernaast mors je en verlies je even tijd. Hoe zatter, hoe sneller en wiebeliger het streepje.</p></div>
     <div><h3>Bakken stapelen</h3><p>Laat de bakken van je club op elkaar vallen en bouw hoger dan je tegenstander. Mik je te ver naast, dan valt de bak. Drie keer naast, of een toren die te scheef staat, en je verliest.</p></div>
     <div><h3>Expert-duels</h3><p>Bij ad fundum en bakken stapelen kies je voor een gewoon duel of een expert-duel. Expert is sneller en het vak is veel smaller, dus je moet perfect timen. Win je het, dan krijg je 100 bonuspunten en een draai aan het rad.</p></div>
     <div><h3>Perfecte timing</h3><p>Tik je precies op de witte lijn in het blauwe vak, of zet je een bak perfect op de vorige, dan krijg je bonuspunten. In een expert-duel tellen die dubbel.</p></div>
-    <div><h3>Bijbaantjes</h3><p>Elk uur kan je één bijbaantje doen voor extra geld. Elk café heeft zijn eigen werk: vaten naar de kelder in de Ambiorix, glazen ophalen in De Pick, wisselgeld aan de frituur en fietsen rechtzetten aan Student Village. Hoe beter je het doet, hoe meer je verdient, en al werkend daalt je zatmeter een beetje.</p></div>
+    <div><h3>Bijbaantjes</h3><p>Elke nacht kan je één bijbaantje doen voor extra geld. Elk café heeft zijn eigen werk: vaten naar de kelder in de Ambiorix, glazen ophalen in De Pick, wisselgeld aan de frituur en fietsen rechtzetten aan Student Village. Hoe beter je het doet, hoe meer je verdient, en al werkend daalt je zatmeter een beetje.</p></div>
     <div><h3>Het rad van de Eiermarkt</h3><p>Win je een expert-duel, dan staat het rad soms open, maximaal twee keer per nacht. Je wint bonuspunten, geld, frieten of een omgekochte tapper, maar soms ook gewoon een extra pint.</p></div>
     <div><h3>Het grootste rondje</h3><p>Om beurten bieden op een rondje voor het hele plein. Je betaalt alleen als je wint. Met een sprong van €50 schrik je de tegenstander soms af.</p></div>
-    <div><h3>Geld en drank</h3><p>Elk uur komt er geld bij in elke kas, en KringBrugge verdient veruit het snelst. Speel je met een armere club, dan is het moeilijker, maar tellen je punten zwaarder. Omkoperij, frieten en rondjes zijn duur: zelfs KringBrugge kan niet alles betalen en moet kiezen. Met dat geld koop je omkoperij en frieten. Frieten en water halen je zatmeter omlaag, en op 100% laat de portier je niet meer binnen.</p></div>
+    <div><h3>Geld en drank</h3><p>Elke club begint de nacht met geld in kas, en KringBrugge heeft er veruit het meest. Speel je met een armere club, dan is het moeilijker, maar tellen je punten zwaarder. Omkoperij, frieten en rondjes zijn duur: zelfs KringBrugge kan niet alles betalen en moet kiezen. Met dat geld koop je omkoperij en frieten. Frieten en water halen je zatmeter omlaag, en op 100% laat de portier je niet meer binnen.</p></div>
   </div>
 </div></section>
 
@@ -350,12 +350,14 @@ const CLUBS=[
  {id:'melk',short:'MELK',name:'MELK',cols:['#f4a6c6','#ffffff','#7a4a2a'],kas:1,inc:1,drink:.5,stack:.55,mult:2,trait:'Een lege kas, maar verrassend stevig op de been.'},
 ];
 const C={};CLUBS.forEach(c=>C[c.id]=c);
-const HOURS=['22:00','23:00','00:00','01:00','02:00','03:00'],PATTERN=['af','stack','bid','bid','stack','af'];
+const GTYPES=['af','stack','bid'];
 let ME='kb',NIGHT=[];
 const me=()=>C[ME];
 function buildNight(){
  const order=ME==='kb'?['sda','melk','bri','zwo','ado','aet']:CLUBS.filter(c=>c.id!==ME).sort((a,b)=>a.inc-b.inc||a.name.localeCompare(b.name)).map(c=>c.id);
- NIGHT=order.map((id,i)=>({t:HOURS[i],opp:id,g:PATTERN[i]}));
+ // één duel per nacht: elke nacht een andere club, en tegen dezelfde club telkens een ander spel
+ const c=cyc(),n=c-Math.floor((c+1)/4),i=((n%6)+6)%6;
+ NIGHT=[{t:'22:00',opp:order[i],g:GTYPES[(i+Math.floor(n/6))%3]}];
 }
 buildNight();
 const GAMES={
@@ -369,7 +371,7 @@ const flagH=c=>`<span class="flag">${c.cols.map(k=>`<b style="background:${k}"><
 const opp=()=>C[NIGHT[S.hour].opp];
 let S,G=null,mode='plaza',W=0,H=0,DPR=1,SC=null,T=0,last=0;
 
-function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now(),bonus:0,exWins:0,spins:0,wheels:0,worked:false,sang:false,place:null,freeBribe:false,double:false,expert:false,after:'intro'}}
+function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas*2});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now(),bonus:0,exWins:0,spins:0,wheels:0,worked:false,sang:false,place:null,freeBribe:false,double:false,expert:false,after:'intro'}}
 const RANK_BONUS=[0,200,100,50];
 function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=S.res.filter(r=>r&&r.win).length;return{rank,wins,score:Math.round((wins*150+(S.bonus||0)+(RANK_BONUS[rank]||0)+Math.floor(Math.max(0,S.kas[ME])/5))*me().mult)}}
 
@@ -377,7 +379,7 @@ function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=
 function standings(){return CLUBS.slice().sort((a,b)=>S.pts[b.id]-S.pts[a.id]||S.kas[b.id]-S.kas[a.id])}
 function rankRows(){return standings().map((c,i)=>`<li class="${c.id===ME?'me':''}"><span class="t">${i+1}.</span>${flagH(c)}<span class="n">${c.name}</span><span class="k">€${S.kas[c.id]}</span><span class="r">${S.pts[c.id]}</span></li>`).join('')}
 function render(){
- const h=Math.min(S.hour,5);
+ const h=Math.min(S.hour,NIGHT.length-1);
  $('clock').textContent=S.phase==='end'?'04:00':NIGHT[h].t;
  $('cash').textContent='€'+S.kas[ME];
  const z=Math.round(S.zat);$('zval').textContent=z+'%';const zb=$('zbar');zb.style.width=z+'%';zb.style.background=z>=75?'var(--hot)':'var(--acc)';
@@ -386,7 +388,7 @@ function render(){
   return`<li class="${cur?'now':''}"><span class="t">${n.t}</span>${flagH(o)}<span class="n">${o.name}<br><span class="small">${GAMES[n.g].name}</span></span><span class="r ${r?(r.win?'win':'loss'):''}">${r?(r.win?'winst':'verlies'):cur?'nu':''}</span></li>`}).join('');
  $('rank').innerHTML=rankRows();
 }
-function incRows(){return CLUBS.slice().sort((a,b)=>b.inc-a.inc).map(c=>`<li class="${c.id===ME?'me':''}"><span class="n">${flagH(c)} ${c.name}</span><span class="r">€${c.inc}</span><span class="bar"><i style="width:${Math.max(1.5,c.inc/90*100)}%"></i></span></li>`).join('')}
+function incRows(){return CLUBS.slice().sort((a,b)=>b.inc-a.inc).map(c=>`<li class="${c.id===ME?'me':''}"><span class="n">${flagH(c)} ${c.name}</span><span class="r">€${c.inc*2}</span><span class="bar"><i style="width:${Math.max(1.5,c.inc/90*100)}%"></i></span></li>`).join('')}
 
 /* ---------- overlay cards ---------- */
 const ov=$('ov'),card=$('card');
@@ -397,16 +399,17 @@ function best(){try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch
 
 function showStart(){
  {const ev=nextEvent();if(ev){showEventIntro(ev);return}}
+ buildNight();if(S&&S.phase!=='play')render();
  const b=best(),m=me(),locked=!!(ACC.profile);
  show(`<h2>Eén nacht op de Eiermarkt</h2>
- <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein. Je loopt zelf rond: je tegenstander wacht ergens op het plein, en in de cafés vind je opdrachten.</p>
+ <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Elke nacht daagt één club je uit op het plein, telkens een andere en met een ander spel. Na drie nachten volgt een evenement. Je loopt zelf rond: je tegenstander wacht ergens op het plein, en in de cafés vind je opdrachten.</p>
  ${locked?'':`<label class="pick">Speel voor <select id="clubpick">${CLUBS.map(c=>`<option value="${c.id}" ${c.id===ME?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}</select></label>`}
  <label class="pick">${skinOf(ME).img?`<img src="${skinOf(ME).img}" alt="" width="34" height="56" style="object-fit:contain">`:''}Zo zie je eruit op het plein <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''} ${k.soon?'disabled':''}>${k.name}${k.soon?' (coming soon)':''}</option>`).join('')}</select></label>
  <ul class="list">
-  <li><strong>Geld.</strong> ${m.name} verdient €${m.inc} per uur en begint met €${m.kas}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
+  <li><strong>Geld.</strong> ${m.name} begint de nacht met €${m.kas*2}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
   <li><strong>Drank.</strong> Elk ad fundum doet je zatmeter stijgen. Op 100% laat de portier je niet meer binnen.</li>
-  <li><strong>Punten.</strong> 3 per gewonnen duel. Wie om 4u bovenaan staat, is Koning van de Eiermarkt.</li>
-  <li><strong>Score.</strong> Gewonnen duels, je plaats en je kas tellen mee, maal x${m.mult} voor ${m.name}. Armere clubs hebben het moeilijker en scoren daarom zwaarder.</li>
+  <li><strong>Punten.</strong> 3 als je het duel wint. Wie na de nacht bovenaan staat, is Koning van de Eiermarkt.</li>
+  <li><strong>Score.</strong> Het gewonnen duel, je plaats en je kas tellen mee, maal x${m.mult} voor ${m.name}. Armere clubs hebben het moeilijker en scoren daarom zwaarder.</li>
  </ul>
  ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
@@ -418,7 +421,7 @@ function showStart(){
 }
 function showIntro(){
  const n=NIGHT[S.hour],o=C[n.opp],g=GAMES[n.g],blocked=S.zat>=100,cheap=Math.min(...FOOD.map(f=>f.cost));
- show(`<p class="kick">${n.t} · duel ${S.hour+1} van 6${S.hour===5?' · de finale':''}</p>
+ show(`<p class="kick">${n.t} · het duel van deze nacht</p>
  <h2>${flagH(o)} ${o.name}</h2>
  <p>${o.trait}</p>
  <div class="disc"><strong>${g.name}</strong><span>${g.how}</span></div>
@@ -447,13 +450,13 @@ function showResult(){
  <p>${r.msg}</p>
  <p class="${r.win?'ok':'warn'}">${r.win?`+3 punten voor ${me().name}.`:`+3 punten voor ${o.name}.`}</p>
  <div class="disc"><strong>Elders op het plein</strong>${r.others.map(([w,l])=>`<span>${flagH(C[w])} ${C[w].name} won van ${C[l].name}</span>`).join('')}</div>
- <div class="row">${S.spins>0?'<button class="btn" data-act="wheel" style="background:#ffd27a">Draai aan het rad</button>':`<button class="btn" data-act="next">${S.hour<5?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button>`}</div>
- ${S.hour<5?`<p class="small">Om ${NIGHT[S.hour+1].t} komt er €${me().inc} bij in de kas van ${me().name}.</p>`:''}`);
+ <div class="row">${S.spins>0?'<button class="btn" data-act="wheel" style="background:#ffd27a">Draai aan het rad</button>':`<button class="btn" data-act="next">${S.hour<NIGHT.length-1?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button>`}</div>
+ ${S.hour<NIGHT.length-1?`<p class="small">Om ${NIGHT[S.hour+1].t} komt er €${me().inc} bij in de kas van ${me().name}.</p>`:''}`);
 }
 function showEnd(){
  const t=standings(),{rank,wins,score}=nightScore(),b=best();
  show(`<h2>${rank===1?'Koning van de Eiermarkt!':`Plaats ${rank} van 7`}</h2>
- <p>${rank===1?`${me().name} sluit de nacht af als baas van de Eiermarkt: ${wins} van de 6 duels gewonnen en nog €${S.kas[ME]} in kas.`:`${t[0].name} gaat met de kroon naar huis. ${me().name} won ${wins} van de 6 duels en heeft nog €${S.kas[ME]} in kas. Volgende week revanche.`}</p>
+ <p>${rank===1?`${me().name} sluit de nacht af als baas van de Eiermarkt: het duel gewonnen en nog €${S.kas[ME]} in kas.`:`${t[0].name} gaat met de kroon naar huis. ${me().name} ${wins?'won':'verloor'} het duel en heeft nog €${S.kas[ME]} in kas. Volgende nacht revanche.`}</p>
  <ol class="rows">${rankRows()}</ol>
  <div class="disc"><strong>Score van deze nacht: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
  ${b?`<p class="small">Jouw beste nacht met ${me().name}: score ${b.score||'?'}, plaats ${b.rank}.</p>`:''}
@@ -471,14 +474,14 @@ function act(a,i){
  if(a==='login'){openAccount();return}
  if(a==='evgo'){const ev=nextEvent();if(ev)startEvent(ev);return}
  if(a==='evdone'){S=fresh();render();showStart();return}
- if(a==='begin'||a==='again'){if(nextEvent()){S=fresh();render();showStart();return}if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
+ if(a==='begin'||a==='again'){buildNight();if(nextEvent()){S=fresh();render();showStart();return}if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
  if(a==='shop'){showPlace('fri');return}
  if(a==='back'){enterWorld();return}
  if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showPlace('fri')}return}
  if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();if(S.phase==='place')showPlace(S.place);else showIntro()}return}
  if(a==='go'||a==='goex'){if(S.zat>=100)return;S.expert=a==='goex'&&NIGHT[S.hour].g!=='bid';S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
  if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
- if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';setCyc(cyc()+1);save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
+ if(a==='next'){S.hour++;if(S.hour>=NIGHT.length){S.hour=NIGHT.length;S.phase='end';setCyc(cyc()+1);save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
  if(a==='wheel'){S.after='next';S.phase='wheel';showWheel('Je won een expert-duel. Draai aan het rad!');return}
  if(a==='spin'){spinWheel();return}
  if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else enterWorld();return}
@@ -552,7 +555,7 @@ function endJob(){
  const j=JOB;clearInterval(j.iv);JOB=null;const got=Math.max(0,j.earned);
  S.kas[ME]+=got;S.zat=Math.max(0,S.zat-5);render();
  show(`<h2>Klaar met werken</h2><p>${j.name}: je verdiende <strong>€${got}</strong>${j.earned<0?' (je ging in het rood, maar je hoeft niets terug te betalen)':''}. Al werkend zakte je zatmeter met 5%.</p>
- <p class="small">In kas: €${S.kas[ME]}. Volgend uur kan je opnieuw werken.</p>
+ <p class="small">In kas: €${S.kas[ME]}. Volgende nacht kan je opnieuw werken.</p>
  <div class="row"><button class="btn" data-act="jdone">Terug naar het plein</button></div>`);
 }
 
@@ -1095,14 +1098,14 @@ function worldNPCs(){
  for(const p of PLACES){if(!p.clubs)continue;for(const id of p.clubs){const n=id==='kb'?4:id==='sda'?3:2,[gx,gy]=p.id==='amb'?spot(60,1000):spot(600,1740);for(let i=0;i<n;i++){let hx=gx+(rr0()-0.5)*140,hy=gy+(rr0()-0.5)*90;if(wBlocked(hx,hy)){hx=gx;hy=gy}NPCS.push({c:id,x:hx,y:hy,hx,hy,tx:hx,ty:hy,dir:'down',walk:0,moving:false,wait:rr0()*3,ph:rr0()*6,skin:SKINS[Math.floor(rr0()*SKINS.length)],coat:coats[Math.floor(rr0()*4)],tone:tones[Math.floor(rr0()*4)],hair:hairs[Math.floor(rr0()*4)]})}}}
  for(let i=0;i<5;i++){const hx=1360+rr0()*360,hy=TOP+60+rr0()*140;NPCS.push({c:CLUBS[Math.floor(rr0()*7)].id,x:hx,y:hy,hx,hy,tx:hx,ty:hy,dir:'down',walk:0,moving:false,wait:rr0()*3,ph:rr0()*6,skin:SKINS[Math.floor(rr0()*4)],coat:coats[Math.floor(rr0()*4)],tone:tones[Math.floor(rr0()*4)],hair:hairs[Math.floor(rr0()*4)]})}
 }
-function oppSpot(){const base=((S&&S.t0)||0)%OPP_SPOTS.length,[x,y]=OPP_SPOTS[(base+Math.min(S.hour,5)*3)%OPP_SPOTS.length];OPPP.x=x;OPPP.y=y}
+function oppSpot(){const base=((S&&S.t0)||0)%OPP_SPOTS.length,[x,y]=OPP_SPOTS[(base+Math.min(S.hour,NIGHT.length-1)*3)%OPP_SPOTS.length];OPPP.x=x;OPPP.y=y}
 function enterWorld(reset){
  if(reset||!NPCS.length){P=Object.assign(P,{x:SPAWN.x,y:SPAWN.y,dir:'up',target:null,way:null,near:null});worldNPCs();WT=0}
  P.target=null;P.way=null;KEYS={};oppSpot();
  S.phase='world';S.place=null;mode='world';G=null;hide();render();
  const ft=document.activeElement;if(ft&&ft.blur&&ov.contains(ft))ft.blur();
 }
-function interactables(){const out=PLACES.map(p=>({id:p.id,name:p.name,x:p.dx,y:TOP+30,r:80}));if(S.phase==='world'&&S.hour<6)out.push({id:'duel',name:'Duel met '+opp().name,x:OPPP.x,y:OPPP.y,r:90});return out}
+function interactables(){const out=PLACES.map(p=>({id:p.id,name:p.name,x:p.dx,y:TOP+30,r:80}));if(S.phase==='world'&&S.hour<NIGHT.length)out.push({id:'duel',name:'Duel met '+opp().name,x:OPPP.x,y:OPPP.y,r:90});return out}
 function goTo(id){const t=interactables().find(q=>q.id===id);if(!t)return;const ty=id==='duel'?t.y+40:TOP+44;if(Math.hypot(P.x-t.x,P.y-t.y)<t.r){useSpot(id);return}setTarget(t.x,ty,id)}
 function setTarget(x,y,enter){
  P.target={x,y,enter};P.way=null;P.stuck=0;
@@ -1156,7 +1159,7 @@ function drawWorld(){
  for(const[tx,ty]of TREES)ents.push({y:ty,f:()=>tree(tx,ty)});
  for(const[lx,ly]of LAMPS)ents.push({y:ly,f:()=>lamp(lx,ly)});
  for(const n of NPCS)ents.push({y:n.y,f:()=>drawChar(n.x,n.y,68,C[n.c],n)});
- if(S.phase!=='end'&&S.hour<6){const o=opp();ents.push({y:OPPP.y,f:()=>{
+ if(S.phase!=='end'&&S.hour<NIGHT.length){const o=opp();ents.push({y:OPPP.y,f:()=>{
   const fx=OPPP.x+34,fy=OPPP.y;cx.fillStyle='#ddd';cx.fillRect(fx,fy-120,3,122);const sw=RM?0:Math.sin(T*2)*4;o.cols.forEach((col,i)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(fx+3,fy-120+i*36/o.cols.length);cx.lineTo(fx+50+sw,fy-120+i*36/o.cols.length+sw*0.3);cx.lineTo(fx+50+sw,fy-120+(i+1)*36/o.cols.length+sw*0.3);cx.lineTo(fx+3,fy-120+(i+1)*36/o.cols.length);cx.fill()});
   drawChar(OPPP.x,OPPP.y,80,o,{dir:'down',skin:CHARS.find(c=>c.club===o.id)||SKINS[1],coat:'#2f2a3c',tone:'#e0ac85',hair:'#1a1410',ph:1});
   const by=OPPP.y-112+(RM?0:Math.sin(T*3)*3);cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(OPPP.x,by,13,0,7);cx.fill();cx.fillStyle='#071638';cx.font='700 18px Rubik, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',OPPP.x,by+1)}})}
@@ -1168,11 +1171,11 @@ function drawWorld(){
  const sx=x=>(x-CAM.x)*k,sy=y=>(y-CAM.y)*k,fs=Math.max(12,Math.min(15,W*0.032));
  // namen
  pill(name,sx(P.x),sy(P.y-96),Math.max(10,fs*0.75));
- if(S.phase!=='end'&&S.hour<6)pill(opp().name+' · '+GAMES[NIGHT[S.hour].g].name,sx(OPPP.x),sy(OPPP.y-148),Math.max(10,fs*0.8));
+ if(S.phase!=='end'&&S.hour<NIGHT.length)pill(opp().name+' · '+GAMES[NIGHT[S.hour].g].name,sx(OPPP.x),sy(OPPP.y-148),Math.max(10,fs*0.8));
  if(P.near&&ov.hidden){const t=P.near,ty=t.id==='duel'?OPPP.y+40:TOP+70;pill((TOUCH?'Tik hier: ':'E: ')+(t.id==='duel'?'duel starten':t.name+' binnengaan'),sx(t.x),sy(ty),fs);WPROMPT={x:sx(t.x),y:sy(ty),id:t.id}}else WPROMPT=null;
  // pijl naar het duel
- if(S.hour<6&&ov.hidden){const ox=sx(OPPP.x),oy=sy(OPPP.y-40);if(ox<0||ox>W||oy<0||oy>H){const cxm=W/2,cym=H/2,a=Math.atan2(oy-cym,ox-cxm),m=34,ex=Math.max(m,Math.min(W-m,cxm+Math.cos(a)*W)),ey=Math.max(m,Math.min(H-m,cym+Math.sin(a)*H));cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ffd27a';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.fill();cx.restore()}}
- if(ov.hidden){const n=NIGHT[Math.min(S.hour,5)];pill(`${n.t} · ${opp().name} wacht ergens op het plein`,W/2,H-22,Math.max(11,fs*0.85));
+ if(S.hour<NIGHT.length&&ov.hidden){const ox=sx(OPPP.x),oy=sy(OPPP.y-40);if(ox<0||ox>W||oy<0||oy>H){const cxm=W/2,cym=H/2,a=Math.atan2(oy-cym,ox-cxm),m=34,ex=Math.max(m,Math.min(W-m,cxm+Math.cos(a)*W)),ey=Math.max(m,Math.min(H-m,cym+Math.sin(a)*H));cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ffd27a';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.fill();cx.restore()}}
+ if(ov.hidden){const n=NIGHT[Math.min(S.hour,NIGHT.length-1)];pill(`${n.t} · ${opp().name} wacht ergens op het plein`,W/2,H-22,Math.max(11,fs*0.85));
   if(WT<9&&S.hour===0)pill(TOUCH?'Tik waar je heen wil, of tik op een café':'Lopen met pijltjes, WASD of ZQSD, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8))}
 }
 let WPROMPT=null,TOUCH=matchMedia('(pointer: coarse)').matches;
@@ -1180,7 +1183,7 @@ function worldTap(px,py){
  if(!ov.hidden||S.phase!=='world')return;
  if(WPROMPT&&Math.abs(px-WPROMPT.x)<110&&Math.abs(py-WPROMPT.y)<22){useSpot(WPROMPT.id);return}
  const x=px/WK+CAM.x,y=py/WK+CAM.y;
- if(S.hour<6&&Math.hypot(x-OPPP.x,y-(OPPP.y-40))<60){goTo('duel');return}
+ if(S.hour<NIGHT.length&&Math.hypot(x-OPPP.x,y-(OPPP.y-40))<60){goTo('duel');return}
  for(const p of PLACES)if(x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=TOP+30){goTo(p.id);return}
  setTarget(Math.max(30,Math.min(WW-30,x)),Math.max(TOP+20,Math.min(BOT-10,y)),null);
 }
@@ -1193,10 +1196,10 @@ function showPlace(id){
  let items='';
  if(out)items=`<p class="warn">De portier houdt je tegen: met een zatmeter van 100% kom je nergens meer binnen. Ga eerst naar de frituur.</p>`;
  else{
-  if(I.cantus)items+=item("Cantus in 't Cachot",S.sang?'Je zong dit uur al mee. Volgend uur begint een nieuwe cantus.':'Tik de vallende tegels op de maat van het lied. Elke juiste tegel is een noot. Tot ongeveer 150 bonuspunten, maar de zatmeter stijgt.',`<button class="btn" data-act="cantus" ${S.sang?'disabled':''}>Meezingen</button>`);
+  if(I.cantus)items+=item("Cantus in 't Cachot",S.sang?'Je zong deze nacht al mee. Volgende nacht begint een nieuwe cantus.':'Tik de vallende tegels op de maat van het lied. Elke juiste tegel is een noot. Tot ongeveer 150 bonuspunten, maar de zatmeter stijgt.',`<button class="btn" data-act="cantus" ${S.sang?'disabled':''}>Meezingen</button>`);
   if(I.food)FOOD.forEach((f,i)=>items+=item(f.name,`zatmeter −${f.z}%`,`<button class="btn alt" data-act="eat" data-i="${i}" ${S.kas[ME]<f.cost||S.zat<=0?'disabled':''}>€${f.cost}</button>`));
   if(I.bribe)items+=item(g.bribe.name,S.bribe===n.g?`Geregeld voor het duel tegen ${opp().name}.`:`${g.bribe.desc} Voor het duel tegen ${opp().name}.`,S.bribe===n.g?'<span class="ok">Gekocht</span>':`<button class="btn alt" data-act="bribe" ${S.kas[ME]<g.bribe.cost?'disabled':''}>€${g.bribe.cost}</button>`);
-  I.jobs.forEach(j=>items+=item(JOBS[j].name,S.worked?'Je werkte dit uur al. Volgend uur kan het weer.':'Bijbaantje. '+JOBS[j].how,`<button class="btn alt" data-act="job" data-i="${j}" ${S.worked?'disabled':''}>Werken</button>`));
+  I.jobs.forEach(j=>items+=item(JOBS[j].name,S.worked?'Je werkte deze nacht al. Volgende nacht kan het weer.':'Bijbaantje. '+JOBS[j].how,`<button class="btn alt" data-act="job" data-i="${j}" ${S.worked?'disabled':''}>Werken</button>`));
  }
  show(`<p class="kick">${n.t} · opdrachten</p><h2>${p.name}</h2><p>${I.txt}</p><p class="small">In kas: €${S.kas[ME]} · zatmeter ${Math.round(S.zat)}%</p><div>${items}</div><div class="row"><button class="btn" data-act="back">Terug naar het plein</button></div>`);
  const b=card.querySelector('[data-act=back]');if(b)b.focus({preventScroll:true});
