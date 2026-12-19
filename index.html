@@ -399,7 +399,7 @@ function showStart(){
  show(`<h2>Eén nacht op de Eiermarkt</h2>
  <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein. Je loopt zelf rond: het duel wacht bij de fontein, en in de cafés vind je opdrachten.</p>
  ${locked?'':`<label class="pick">Speel voor <select id="clubpick">${CLUBS.map(c=>`<option value="${c.id}" ${c.id===ME?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}</select></label>`}
- <label class="pick">${skinOf(ME).img?`<img src="${skinOf(ME).img}" alt="" width="34" height="56" style="object-fit:contain">`:''}Personage <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''}>${k.name}</option>`).join('')}</select></label>
+ <label class="pick">${skinOf(ME).img?`<img src="${skinOf(ME).img}" alt="" width="34" height="56" style="object-fit:contain">`:''}Zo zie je eruit op het plein <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''}>${k.name}</option>`).join('')}</select></label>
  <ul class="list">
   <li><strong>Geld.</strong> ${m.name} verdient €${m.inc} per uur en begint met €${m.kas}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
   <li><strong>Drank.</strong> Elk ad fundum doet je zatmeter stijgen. Op 100% laat de portier je niet meer binnen.</li>
@@ -915,22 +915,22 @@ function drawStack(){
 
 /* ---------- personages ---------- */
 const SKINS=[
- {id:'lint',name:'Clublint',desc:'Het lint van je club over je schouder.'},
- {id:'pet',name:'Studentenpet',desc:'Lint en een klak in clubkleuren.'},
- {id:'sjaal',name:'Clubsjaal',desc:'Een gestreepte sjaal voor koude nachten.'},
- {id:'kiel',name:'Doopkiel',desc:'Een witte kiel vol handtekeningen.'},
+ {id:'lint',name:'Simpel poppetje met clublint',desc:'Het lint van je club over je schouder.'},
+ {id:'pet',name:'Simpel poppetje met studentenpet',desc:'Lint en een klak in clubkleuren.'},
+ {id:'sjaal',name:'Simpel poppetje met clubsjaal',desc:'Een gestreepte sjaal voor koude nachten.'},
+ {id:'kiel',name:'Simpel poppetje in doopkiel',desc:'Een witte kiel vol handtekeningen.'},
 ];
 /* Eigen tekeningen per club: zet de PNG in de map chars/ en voeg hier een regel toe.
    club: 'kb','zwo','bri','aet','ado','sda','melk' of null voor alle clubs.
    Voorbeeld: {id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'} */
 const CHARS=[
- {id:'kb-char',name:'Personage van KringBrugge',club:'kb',img:'chars/kb.png'},
- {id:'zwo-char',name:'Personage van De Zwoane',club:'zwo',img:'chars/zwo.png'},
- {id:'bri-char',name:'Personage van Brihos',club:'bri',img:'chars/bri.png'},
- {id:'aet-char',name:'Personage van Aethyra',club:'aet',img:'chars/aet.png'},
- {id:'ado-char',name:'Personage van Ad Omnes',club:'ado',img:'chars/ado.png'},
- {id:'sda-char',name:'Personage van SDA',club:'sda',img:'chars/sda.png'},
- {id:'melk-char',name:'Personage van MELK',club:'melk',img:'chars/melk.png'},
+ {id:'kb-char',name:'Getekend clubfiguur van KringBrugge',club:'kb',img:'chars/kb.png?v=2'},
+ {id:'zwo-char',name:'Getekend clubfiguur van De Zwoane',club:'zwo',img:'chars/zwo.png?v=2'},
+ {id:'bri-char',name:'Getekend clubfiguur van Brihos',club:'bri',img:'chars/bri.png?v=2'},
+ {id:'aet-char',name:'Getekend clubfiguur van Aethyra',club:'aet',img:'chars/aet.png?v=2'},
+ {id:'ado-char',name:'Getekend clubfiguur van Ad Omnes',club:'ado',img:'chars/ado.png?v=2'},
+ {id:'sda-char',name:'Getekend clubfiguur van SDA',club:'sda',img:'chars/sda.png?v=2'},
+ {id:'melk-char',name:'Getekend clubfiguur van MELK',club:'melk',img:'chars/melk.png?v=2'},
 ];
 const IMGS={};
 function charImg(c){if(!c.img)return null;let i=IMGS[c.img];if(!i){i=new Image();i.src=c.img;IMGS[c.img]=i}return i.complete&&i.naturalWidth?i:null}
