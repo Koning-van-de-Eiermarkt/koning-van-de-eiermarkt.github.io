@@ -1298,7 +1298,7 @@ function drawCantus(){
 const EVENTS=[
  {id:'welcome',night:2,name:'Student Welcome',place:'De markt met de standjes',
   txt:'Het academiejaar begint en elke club staat met een standje klaar. Haal zo veel mogelijk nieuwe schachten binnen.',
-  how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club.'},
+  how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club. Hoe langer je bezig bent, hoe sneller en drukker het wordt.'},
  {id:'soccer',night:3,name:'Bruges Street Soccer',place:'Het kooiveldje',
   txt:'Een penaltyreeks tegen een andere club. Om beurten trap je en keep je, acht keer.',
   how:'Trappen: tik als de pijl de goede kant op wijst, en tik nog eens om de kracht te kiezen. Niet te zacht, niet over. Keepen: kies links, midden of rechts (pijltjes of tikken) voor de bal vertrekt. Let op de voet van de schutter.'},
@@ -1374,11 +1374,12 @@ function startWelcome(){
 }
 function upWelcome(dt){
  const g=G;g.t+=dt;for(let i=0;i<4;i++)g.flash[i]=Math.max(0,g.flash[i]-dt*5);
- const lane=H*0.66,spd=W*(0.11+0.08*Math.min(1,g.t/g.dur));
- g.next-=dt;if(g.next<=0&&g.t<g.dur-2){const r=g.r;g.studs.push({x:-30,y:lane+(r()-0.5)*H*0.04,need:Math.floor(r()*4),st:'walk',coat:g.coats[Math.floor(r()*6)],tone:g.tones[Math.floor(r()*4)],hair:g.hairs[Math.floor(r()*4)],walk:0,tx:0,ty:0,ph:r()*6});g.next=Math.max(0.75,1.7-g.t/50)+r()*0.4}
+ const lane=H*0.66,prog=Math.min(1,g.t/g.dur),spd=W*(0.1+0.32*Math.pow(prog,1.4));
+ const lv=Math.floor(g.t/15);if(lv>(g.lv||0)){g.lv=lv;pop(['','Sneller!','Nog sneller!','Volle rush!'][Math.min(3,lv)],W/2,H*0.3,'#ffd27a')}
+ g.next-=dt;if(g.next<=0&&g.t<g.dur-2){const r=g.r;g.studs.push({x:-30,y:lane+(r()-0.5)*H*0.04,need:Math.floor(r()*4),st:'walk',coat:g.coats[Math.floor(r()*6)],tone:g.tones[Math.floor(r()*4)],hair:g.hairs[Math.floor(r()*4)],walk:0,tx:0,ty:0,ph:r()*6});g.next=Math.max(0.32,1.6-g.t/38)+r()*0.25*(1-prog)}
  for(const s of g.studs){s.walk+=dt*9;
   if(s.st==='walk'){s.x+=spd*dt;if(s.x>W*0.66&&!s.done){s.done=true;s.st='gone';g.missed++;g.combo=0;pop('Gemist',W*0.66,lane-H*0.25,'#ff6b81')}}
-  else{const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d>4){s.x+=dx/d*spd*2.2*dt;s.y+=dy/d*spd*2.2*dt}else s.arrived=true}
+  else if(s.st!=='gone'){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d>4){s.x+=dx/d*spd*2.2*dt;s.y+=dy/d*spd*2.2*dt}else s.arrived=true}
   if(s.st==='gone')s.x+=spd*dt}
  g.studs=g.studs.filter(s=>s.x<W+60&&!(s.st==='yes'&&s.arrived&&(s.t2=(s.t2||0)+dt)>0.5)&&!(s.st==='no'&&s.arrived));
  if(g.t>=g.dur)endWelcome();
