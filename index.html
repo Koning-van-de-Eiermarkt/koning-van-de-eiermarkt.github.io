@@ -1436,7 +1436,7 @@ function soccerResolve(){
  const g=G;let goal,txt;
  if(g.role==='shoot'){
   const z=zoneOf(g.lock);
-  if(g.pow>0.92){goal=false;txt='Over de lat!'}else if(g.pow<0.3){goal=false;txt='Te zacht, de keeper pakt hem.'}
+  if(g.pow>0.92){goal=false;txt='Over de lat!'}else if(g.pow<0.71){goal=false;txt='Te zacht, de keeper pakt hem.'}
   else if(g.kz===z){goal=false;txt=`De keeper dook naar ${ZN[z]}. Gestopt!`}else{goal=true;txt=`Goal ${ZN[z]}!`}
   if(goal){g.me++;g.goals++;EV.score+=60}
  }else{
@@ -1466,8 +1466,8 @@ function drawSoccer(){
  if(g.ball){const tz=g.ball.z,tx=gx+(tz-1)*gw*0.34,ty=gy+gh*0.45,p=g.ball.p,over=g.role==='shoot'&&g.pow>0.92;bx=bx0+(tx-bx0)*p;by=by0+((over?gy-gh*0.6:ty)-by0)*p-Math.sin(p*Math.PI)*H*0.08;br*=1-0.45*p}
  if(g.ph!=='done'){cx.fillStyle='#fff';cx.beginPath();cx.arc(bx,by,br,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(bx,by,br*0.35,0,7);cx.fill()}
  if(g.role==='shoot'&&(g.ph==='aim'||g.ph==='pow')&&g.wait<=0){const a=(g.ph==='aim'?g.aim:g.lock)*0.75;cx.save();cx.translate(bx0,by0);cx.rotate(a);cx.fillStyle=g.ph==='aim'?'#ffd27a':'rgba(255,210,122,.5)';cx.fillRect(-4,-H*0.2,8,H*0.17);cx.beginPath();cx.moveTo(-14,-H*0.2);cx.lineTo(14,-H*0.2);cx.lineTo(0,-H*0.25);cx.fill();cx.restore();
-  if(g.ph==='pow'){const pw=Math.min(W*0.7,380),px=W/2-pw/2,py=H*0.9,bh=18,ls=Math.min(12,W*0.028);cx.fillStyle='rgba(160,160,170,.55)';cx.fillRect(px,py,pw*0.3,bh);cx.fillStyle='#3a8a4c';cx.fillRect(px+pw*0.3,py,pw*0.62,bh);cx.fillStyle='#c8102e';cx.fillRect(px+pw*0.92,py,pw*0.08,bh);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(px,py,pw,bh);
-  label('te zacht',px+pw*0.15,py+bh+12,ls,'#ddd');label('GOED',px+pw*0.61,py+bh+12,ls,'#b9e7a5');label('over',px+pw*0.96,py+bh+12,ls,'#ff9aa8');cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-3,py-7,6,bh+14)}}
+  if(g.ph==='pow'){const pw=Math.min(W*0.7,380),px=W/2-pw/2,py=H*0.9,bh=18,ls=Math.min(12,W*0.028);cx.fillStyle='rgba(160,160,170,.55)';cx.fillRect(px,py,pw*0.71,bh);cx.fillStyle='#3a8a4c';cx.fillRect(px+pw*0.71,py,pw*0.21,bh);cx.fillStyle='#c8102e';cx.fillRect(px+pw*0.92,py,pw*0.08,bh);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(px,py,pw,bh);
+  label('te zacht',px+pw*0.35,py+bh+12,ls,'#ddd');label('GOED',px+pw*0.815,py+bh+12,ls,'#b9e7a5');label('over',px+pw*0.96,py+bh+12,ls,'#ff9aa8');cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-3,py-7,6,bh+14)}}
  if(g.role==='keep'&&(g.ph==='run'||g.wait>0)&&g.ph!=='done'&&!g.msgT){const zw=gw/3;['← links','↓ midden','→ rechts'].forEach((t,i)=>{const zx=gx-gw/2+i*zw,sel=g.choice===i;cx.fillStyle=sel?'rgba(255,210,122,.35)':'rgba(255,255,255,.08)';cx.fillRect(zx+3,gy+3,zw-6,gh-6);cx.strokeStyle=sel?'#ffd27a':'rgba(255,255,255,.35)';cx.lineWidth=2;cx.strokeRect(zx+3,gy+3,zw-6,gh-6);label(t,zx+zw/2,gy-10,Math.min(16,W*0.035),sel?'#ffd27a':'#fff')});
   if(g.ph==='run'&&g.wait<=0){const left=Math.max(0,1-g.pt/1.9),bw=gw*0.6;cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(gx-bw/2,gy-32,bw,6);cx.fillStyle='#ffd27a';cx.fillRect(gx-bw/2,gy-32,bw*left,6)}}
  const fs=Math.min(15,W*0.035);
