@@ -161,6 +161,7 @@ dialog p{color:var(--soft);margin:8px 0}
   <div class="hgrid">
     <div><h3>Rondlopen op de Eiermarkt</h3><p>Je loopt zelf over het plein met de pijltjes, WASD of ZQSD, of je tikt waar je heen wil. Je tegenstander van het uur wacht elk uur ergens anders op het plein, een gele pijl wijst de weg. In de Ambiorix, De Pick, de frituur en Student Village vind je opdrachten: druk E of tik op het café om binnen te gaan.</p></div>
     <div><h3>Cantus in 't Cachot</h3><p>In de kelder van Student Village zing je één keer per uur mee met de cantus. Tik de vallende tegels precies op de lijn, met D, F, J en K of met je vinger. Elke juiste tegel speelt een noot, en je verdient bonuspunten. Maar tussen de liederen gaat er een ad fundum rond.</p></div>
+    <div><h3>Evenementen</h3><p>Na elke drie nachten volgt een evenement, altijd in dezelfde volgorde: Student Welcome, Bruges Street Soccer, Galabal De Zwoane, Galabal KringBrugge en de Beiaard Cantus. Elk evenement is een eigen spel, en je score telt mee in het klassement.</p></div>
     <div><h3>Ad fundum</h3><p>Tik of druk op spatie als het streepje in het blauwe vak staat: dat is een grote slok. In de gele rand neem je een slokje, ernaast mors je en verlies je even tijd. Hoe zatter, hoe sneller en wiebeliger het streepje.</p></div>
     <div><h3>Bakken stapelen</h3><p>Laat de bakken van je club op elkaar vallen en bouw hoger dan je tegenstander. Mik je te ver naast, dan valt de bak. Drie keer naast, of een toren die te scheef staat, en je verliest.</p></div>
     <div><h3>Expert-duels</h3><p>Bij ad fundum en bakken stapelen kies je voor een gewoon duel of een expert-duel. Expert is sneller en het vak is veel smaller, dus je moet perfect timen. Win je het, dan krijg je 100 bonuspunten en een draai aan het rad.</p></div>
@@ -395,6 +396,7 @@ const KEY=()=>'eiermarkt-best-'+ME;
 function best(){try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch(e){return null}}
 
 function showStart(){
+ {const ev=nextEvent();if(ev){showEventIntro(ev);return}}
  const b=best(),m=me(),locked=!!(ACC.profile);
  show(`<h2>Eén nacht op de Eiermarkt</h2>
  <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein. Je loopt zelf rond: je tegenstander wacht ergens op het plein, en in de cafés vind je opdrachten.</p>
@@ -408,6 +410,8 @@ function showStart(){
  </ul>
  ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
+ ${(()=>{const u=upcomingEvent();return`<p class="small">Nog ${u.left} ${u.left===1?"nacht":"nachten"} tot het volgende evenement: <strong>${u.ev.name}</strong>.</p>`})()}
+ ${trophies().length?`<p class="small">Jouw trofeeën: ${trophies().map(esc).join(", ")}.</p>`:""}
  <div class="row"><button class="btn" data-act="begin">Start de nacht</button></div>`);
  const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>{setSkin(sk.value);showStart()});
  const sel=card.querySelector('#clubpick');if(sel)sel.addEventListener('change',()=>{setClub(sel.value);showStart()});
@@ -465,14 +469,16 @@ function hourStart(){
 }
 function act(a,i){
  if(a==='login'){openAccount();return}
- if(a==='begin'||a==='again'){if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
+ if(a==='evgo'){const ev=nextEvent();if(ev)startEvent(ev);return}
+ if(a==='evdone'){S=fresh();render();showStart();return}
+ if(a==='begin'||a==='again'){if(nextEvent()){S=fresh();render();showStart();return}if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
  if(a==='shop'){showPlace('fri');return}
  if(a==='back'){enterWorld();return}
  if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showPlace('fri')}return}
  if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();if(S.phase==='place')showPlace(S.place);else showIntro()}return}
  if(a==='go'||a==='goex'){if(S.zat>=100)return;S.expert=a==='goex'&&NIGHT[S.hour].g!=='bid';S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
  if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
- if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
+ if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';setCyc(cyc()+1);save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
  if(a==='wheel'){S.after='next';S.phase='wheel';showWheel('Je won een expert-duel. Draai aan het rad!');return}
  if(a==='spin'){spinWheel();return}
  if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else enterWorld();return}
@@ -705,10 +711,12 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TOUCH=true;else
  if(mode==='af'||mode==='stack'){e.preventDefault();tap();return}
  const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
  if(mode==='cantus'&&G&&G.geo){e.preventDefault();const l=Math.floor((px-G.geo.x0)/G.geo.lw);if(l>=0&&l<CLANES)cantusTap(l);return}
- if(mode==='world'){e.preventDefault();worldTap(px,py)}});
+ if(mode==='world'){e.preventDefault();worldTap(px,py)}
+ if(mode==='ev'){e.preventDefault();eventTap(px,py)}});
 const KMAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',KeyZ:'u',KeyQ:'l',ArrowDown:'d',KeyS:'d'},CKEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
 function typing(e){const t=e.target;return(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))||(typeof dlg!=='undefined'&&dlg.open)}
 addEventListener('keydown',e=>{if(typing(e))return;
+ if(mode==='ev'&&G){if(!e.repeat&&eventKey(e))e.preventDefault();return}
  if(mode==='cantus'&&G&&CKEYS[e.code]!=null){e.preventDefault();if(!e.repeat)cantusTap(CKEYS[e.code]);return}
  if(mode==='world'&&ov.hidden&&S.phase==='world'){TOUCH=false;const k=KMAP[e.code];if(k){e.preventDefault();KEYS[k]=true;return}
   if((e.code==='KeyE'||e.key==='Enter')&&P.near&&!e.repeat){e.preventDefault();useSpot(P.near.id)}}});
@@ -1283,10 +1291,329 @@ function drawCantus(){
  drawPops();
 }
 
+/* ---------- evenementen: na elke drie nachten ---------- */
+const EVENTS=[
+ {id:'welcome',night:2,name:'Student Welcome',place:'De markt met de standjes',
+  txt:'Het academiejaar begint en elke club staat met een standje klaar. Haal zo veel mogelijk nieuwe schachten binnen.',
+  how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club.'},
+ {id:'soccer',night:3,name:'Bruges Street Soccer',place:'Het kooiveldje',
+  txt:'Een penaltyreeks tegen een andere club. Om beurten trap je en keep je, acht keer.',
+  how:'Trappen: tik als de pijl de goede kant op wijst, en tik nog eens om de kracht te kiezen. Niet te zacht, niet over. Keepen: kies links, midden of rechts (pijltjes of tikken) voor de bal vertrekt. Let op de voet van de schutter.'},
+ {id:'galazwo',night:4,name:'Galabal De Zwoane',place:'De balzaal',
+  txt:'De Zwoane geeft het galabal van het eerste semester. Kies je outfit en dans drie walsen.',
+  how:'Pijlen vallen naar beneden op de maat van de wals. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
+ {id:'galakb',night:5,name:'Galabal KringBrugge',place:'De bar van het gala',
+  txt:'KringBrugge geeft het galabal van het tweede semester. Jij staat achter de bar.',
+  how:'Bestellingen komen binnen op bonnetjes. Zet de drankjes van het eerste bonnetje in de juiste volgorde op de toog, met 1, 2, 3 en 4 of de knoppen. Snel serveren levert fooi op. Een fout drankje kost punten en het bonnetje begint opnieuw.'},
+ {id:'beiaard',night:6,name:'Beiaard Cantus',place:'De Markt, onder het Belfort',
+  txt:'De grote cantus voor alle clubs samen. Drie liederen, steeds sneller, met tussendoor een ad fundum.',
+  how:'Tik de tegels op de maat zoals in \'t Cachot. Roept de senior "Silentium!", dan stopt het lied: tik dan niet, anders krijg je strafpunten. Bij "Tempus!" gaat het verder. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
+];
+const EV_KEY=()=>'eiermarkt-cycle-'+(ACC.user?ACC.user.id:'gast');
+function cyc(){try{return +localStorage.getItem(EV_KEY())||0}catch(e){return 0}}
+function setCyc(n){try{localStorage.setItem(EV_KEY(),String(n))}catch(e){}}
+function nextEvent(){const c=cyc();return c%4===3?EVENTS[Math.floor(c/4)%EVENTS.length]:null}
+function upcomingEvent(){const c=cyc();return{left:3-(c%4),ev:EVENTS[Math.floor(c/4)%EVENTS.length]}}
+function trophies(){try{return JSON.parse(localStorage.getItem('eiermarkt-trofeeen')||'[]')}catch(e){return[]}}
+function addTrophy(t){try{const a=trophies();if(!a.includes(t)){a.push(t);localStorage.setItem('eiermarkt-trofeeen',JSON.stringify(a))}}catch(e){}}
+let EV=null;
+
+function showEventIntro(ev){
+ S.phase='evintro';mode='plaza';
+ const outfit=ev.id==='galazwo'?`<div class="disc"><strong>Kies je outfit</strong>${OUTFITS.map((o,i)=>`<label class="pick" style="margin:2px 0"><input type="radio" name="outfit" value="${i}" ${i===0?'checked':''} style="min-height:auto"> <span><strong>${o.name}</strong> · punten x${o.mult}, ${o.tempo>1?'pijlen '+Math.round((o.tempo-1)*100)+'% sneller':'gewoon tempo'}</span></label>`).join('')}</div>`:'';
+ show(`<p class="kick">Evenement · na drie nachten</p><h2>${ev.name}</h2><p>${ev.txt}</p>
+ <div class="disc"><strong>Zo speel je</strong><span>${ev.how}</span></div>${outfit}
+ <p class="small">Je speelt voor ${flagH(me())} ${me().name}. Je score van dit evenement telt mee in het week- en seizoensklassement${ev.id==='beiaard'?', en samen met je club strijd je om de Beiaardbeker':''}.${ACC.user?'':' Je speelt als gast, dus je score wordt niet opgeslagen.'}</p>
+ <div class="row"><button class="btn" data-act="evgo">Start ${ev.name}</button></div>`);
+}
+function startEvent(ev){
+ ac();S.phase='event';S.t0=Date.now();hide();
+ const outf=ev.id==='galazwo'?+((card.querySelector('input[name=outfit]:checked')||{}).value||0):0;
+ EV={ev,score:0,lines:[]};
+ G={k:'ev',pops:[],t:0};
+ ({welcome:startWelcome,soccer:startSoccer,galazwo:()=>startGala(outf),galakb:startBar,beiaard:startBeiaard})[ev.id]();
+ mode='ev';
+}
+function endEvent(score,lines,trophy){
+ const ev=EV.ev;score=Math.max(0,Math.round(score));EV.final=score;
+ G=null;mode='plaza';S.phase='evend';
+ if(trophy)addTrophy(trophy);
+ try{const k='eiermarkt-ev-'+ev.id+'-'+ME,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,String(score))}catch(e){}
+ show(`<p class="kick">${ev.place}</p><h2>${ev.name}: ${score} punten</h2>
+ <ul class="list">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+ ${trophy?`<p class="ok">Trofee verdiend: ${trophy}</p>`:''}
+ <div class="disc"><strong>Score: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
+ <div class="row"><button class="btn" data-act="evdone">Verder naar de volgende nacht</button></div>`);
+ setCyc(cyc()+1);
+ if(ACC.profile&&typeof sb!=='undefined'&&sb)submitEvent(ev.night,score);
+}
+async function submitEvent(night,score){
+ const msg=t=>{const el=document.getElementById('savemsg');if(el)el.textContent=t};
+ const secs=Math.round((Date.now()-S.t0)/1000);
+ const r=await sb.rpc('submit_score',{p_night:night,p_score:score,p_seconds:secs});
+ if(r.error){msg('Niet opgeslagen: '+r.error.message);return}
+ msg('Opgeslagen in het klassement.');if(typeof loadLb==='function')loadLb();
+}
+// gemeenschappelijke knoppen onderaan het scherm
+function evButtons(labels,cols){const n=labels.length,m=10,bw=Math.min(150,(W-m*(n+1))/n),bh=Math.max(48,Math.min(70,H*0.12)),x0=(W-(bw*n+m*(n-1)))/2,y=H-bh-12;return labels.map((l,i)=>({x:x0+i*(bw+m),y,w:bw,h:bh,l,c:cols?cols[i]:'#8fd0f2',i}))}
+function drawButtons(bs,flash){for(const b of bs){cx.fillStyle=flash&&flash[b.i]>0?'#ffffff':'rgba(7,22,56,.9)';rr(cx,b.x,b.y,b.w,b.h,12);cx.fill();cx.strokeStyle=b.c;cx.lineWidth=3;rr(cx,b.x,b.y,b.w,b.h,12);cx.stroke();
+ const lines=String(b.l).split('\n');lines.forEach((t,k)=>label(t,b.x+b.w/2,b.y+b.h/2+(k-(lines.length-1)/2)*Math.min(20,b.h*0.32),k===0&&lines.length>1?Math.min(22,b.h*0.34):Math.min(15,b.w*0.11),flash&&flash[b.i]>0?'#071638':'#fff'))}}
+function hitButton(bs,x,y){return bs.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)}
+function night(top,bot){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);cx.fillStyle=g;cx.fillRect(-40,-40,W+80,H+80)}
+const NEWBIE={cols:['rgba(0,0,0,0)']};
+
+/* ----- 1. Student Welcome ----- */
+const LURES=[{e:'🍺',n:'Gratis pint'},{e:'🧇',n:'Wafel'},{e:'🎤',n:'Cantus'},{e:'⚽',n:'Sport'}];
+function startWelcome(){
+ const r=rng(Date.now()%9999+5),coats=['#7a3b3b','#2f5d8a','#4a6b3a','#6b4a8a','#8a6b2f','#3a3a3a'],tones=['#f1c9a5','#e0ac85','#c98e66','#8d5a3b'],hairs=['#3b2414','#1a1410','#7a4a22','#d9b36a'];
+ Object.assign(G,{id:'welcome',dur:62,studs:[],next:0.6,won:0,lost:0,missed:0,combo:0,best:0,flash:[0,0,0,0],r,coats,tones,hairs,
+  rivals:CLUBS.filter(c=>c.id!==ME).sort(()=>r()-0.5).slice(0,2)});
+}
+function upWelcome(dt){
+ const g=G;g.t+=dt;for(let i=0;i<4;i++)g.flash[i]=Math.max(0,g.flash[i]-dt*5);
+ const lane=H*0.66,spd=W*(0.11+0.08*Math.min(1,g.t/g.dur));
+ g.next-=dt;if(g.next<=0&&g.t<g.dur-2){const r=g.r;g.studs.push({x:-30,y:lane+(r()-0.5)*H*0.04,need:Math.floor(r()*4),st:'walk',coat:g.coats[Math.floor(r()*6)],tone:g.tones[Math.floor(r()*4)],hair:g.hairs[Math.floor(r()*4)],walk:0,tx:0,ty:0,ph:r()*6});g.next=Math.max(0.75,1.7-g.t/50)+r()*0.4}
+ for(const s of g.studs){s.walk+=dt*9;
+  if(s.st==='walk'){s.x+=spd*dt;if(s.x>W*0.66&&!s.done){s.done=true;s.st='gone';g.missed++;g.combo=0;pop('Gemist',W*0.66,lane-H*0.25,'#ff6b81')}}
+  else{const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d>4){s.x+=dx/d*spd*2.2*dt;s.y+=dy/d*spd*2.2*dt}else s.arrived=true}
+  if(s.st==='gone')s.x+=spd*dt}
+ g.studs=g.studs.filter(s=>s.x<W+60&&!(s.st==='yes'&&s.arrived&&(s.t2=(s.t2||0)+dt)>0.5)&&!(s.st==='no'&&s.arrived));
+ if(g.t>=g.dur)endWelcome();
+}
+function welcomeActive(){const g=G;return g.studs.filter(s=>s.st==='walk'&&s.x>W*0.34&&s.x<W*0.66).sort((a,b)=>b.x-a.x)[0]}
+function welcomeLure(i){
+ const g=G,s=welcomeActive();g.flash[i]=1;
+ if(!s){g.combo=0;pop('Niemand aan je stand',W/2,H*0.4,'#ff6b81');return}
+ if(s.need===i){s.st='yes';s.tx=W/2;s.ty=H*0.42;g.won++;g.combo++;g.best=Math.max(g.best,g.combo);const p=20+Math.min(20,g.combo*2);EV.score+=p;pop('Schacht! +'+p,s.x,s.y-H*0.2,'#ffd27a')}
+ else{s.st='no';const rv=g.rivals[s.x%2<1?0:1];s.tx=s.x<W/2?W*0.12:W*0.88;s.ty=H*0.42;s.rival=rv;g.lost++;g.combo=0;EV.score=Math.max(0,EV.score-5);pop('Naar '+rv.name,s.x,s.y-H*0.2,'#ff6b81')}
+}
+function drawWelcome(){
+ const g=G;night('#2a4a8e','#16234a');
+ // stands
+ const stand=(x,club,w)=>{const y=H*0.42,h=H*0.2;cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x-w/2+6,y+6,w,h);cx.fillStyle='#e9e3d0';cx.fillRect(x-w/2,y,w,h);
+  club.cols.forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(x-w/2+i*w/club.cols.length,y-h*0.35,w/club.cols.length,h*0.35)});cx.strokeStyle='rgba(0,0,0,.4)';cx.strokeRect(x-w/2,y-h*0.35,w,h*0.35);
+  cx.fillStyle='#071638';cx.font=`700 ${Math.min(16,w*0.1)}px Rubik, system-ui, sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(club.name,x,y+h*0.45)};
+ stand(W*0.12,g.rivals[0],W*0.2);stand(W*0.88,g.rivals[1],W*0.2);stand(W/2,me(),W*0.3);
+ cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(W*0.34,H*0.56,W*0.32,H*0.2);
+ const s0=welcomeActive(),sz=Math.min(H*0.2,W*0.16);
+ for(const s of g.studs.slice().sort((a,b)=>a.y-b.y)){drawChar(s.x,s.y,sz,s.st==='yes'?me():s.st==='no'&&s.rival?s.rival:NEWBIE,{dir:s.st==='walk'||s.st==='gone'?'right':'up',walk:s.walk,moving:!s.arrived,coat:s.coat,tone:s.tone,hair:s.hair,skin:s.st==='walk'||s.st==='gone'?{id:'kiel'}:SKINS[0]});
+  if(s.st==='walk'){const bx=s.x,by=s.y-sz*1.25,r=sz*0.22;cx.fillStyle=s===s0?'#ffd27a':'rgba(255,255,255,.9)';cx.beginPath();cx.arc(bx,by,r,0,7);cx.fill();cx.font=`${r*1.2}px system-ui, sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(LURES[s.need].e,bx,by+1)}}
+ G.btns=evButtons(LURES.map((l,i)=>`${l.e} ${i+1}\n${l.n}`));drawButtons(G.btns,g.flash);
+ pill(`${Math.max(0,Math.ceil(g.dur-g.t))}s · schachten ${g.won} · reeks ${g.combo} · ${EV.score} punten`,W/2,22,Math.min(14,W*0.034));
+ drawPops();
+}
+function endWelcome(){const g=G;endEvent(EV.score,[`${g.won} nieuwe schachten voor ${me().name}.`,`${g.lost} liepen naar een andere club, ${g.missed} liepen gewoon voorbij.`,`Langste reeks: ${g.best}.`],g.won>=25?'Ronselkoning van Student Welcome':null)}
+
+/* ----- 2. Bruges Street Soccer ----- */
+function startSoccer(){
+ const opp=CLUBS.filter(c=>c.id!==ME)[Math.floor(Math.random()*6)];
+ Object.assign(G,{id:'soccer',opp,round:0,rounds:8,role:'shoot',ph:'aim',pt:0,aim:0,pow:0,ball:null,kz:1,me:0,op:0,goals:0,saves:0,msg:'',msgT:0,tell:1,shotZ:1,choice:null,wait:3.5});
+}
+const zoneOf=a=>a<-0.33?0:a>0.33?2:1,ZN=['links','midden','rechts'];
+function upSoccer(dt){
+ const g=G;g.t+=dt;g.pt+=dt;g.msgT=Math.max(0,g.msgT-dt);
+ if(g.wait>0){g.wait-=dt;return}
+ if(g.role==='shoot'){
+  if(g.ph==='aim')g.aim=Math.sin(g.pt*2.6);
+  else if(g.ph==='pow'){g.pow=Math.abs(((g.pt*1.3)%2)-1);g.pow=1-g.pow}
+  else if(g.ph==='fly'){g.ball.p+=dt/0.7;if(g.ball.p>=1)soccerResolve()}
+ }else{
+  if(g.ph==='run'){if(g.pt>1.9){g.ph='fly';g.pt=0;g.ball={p:0,z:g.shotZ}}}
+  else if(g.ph==='fly'){g.ball.p+=dt/0.55;if(g.ball.p>=1)soccerResolve()}
+ }
+}
+function soccerTap(x){
+ const g=G;if(g.wait>0)return;
+ if(g.role==='shoot'){if(g.ph==='aim'&&g.pt<0.8)return;if(g.ph==='pow'&&g.pt<0.5)return;if(g.ph==='aim'){g.ph='pow';g.pt=0;g.lock=g.aim}else if(g.ph==='pow'){g.ph='fly';g.pt=0;const r=Math.random();g.kz=r<0.4?zoneOf(g.lock):Math.floor(Math.random()*3);g.ball={p:0,z:zoneOf(g.lock)}}}
+ else if(g.ph==='run'&&g.choice==null){g.choice=x<W/3?0:x>W*2/3?2:1}
+}
+function soccerKey(code){const g=G;if(g.role==='keep'){const z={ArrowLeft:0,KeyA:0,KeyQ:0,ArrowDown:1,ArrowUp:1,KeyS:1,KeyW:1,KeyZ:1,ArrowRight:2,KeyD:2}[code];if(z!=null&&g.ph==='run'&&g.choice==null&&g.wait<=0){g.choice=z;return true}}if(code==='Space'||code==='Enter'){soccerTap(W/2);return true}return false}
+function soccerResolve(){
+ const g=G;let goal,txt;
+ if(g.role==='shoot'){
+  const z=zoneOf(g.lock);
+  if(g.pow>0.92){goal=false;txt='Over de lat!'}else if(g.pow<0.3){goal=false;txt='Te zacht, de keeper pakt hem.'}
+  else if(g.kz===z){goal=false;txt=`De keeper dook naar ${ZN[z]}. Gestopt!`}else{goal=true;txt=`Goal ${ZN[z]}!`}
+  if(goal){g.me++;g.goals++;EV.score+=60}
+ }else{
+  const saved=g.choice===g.shotZ;goal=!saved;
+  if(saved){g.saves++;EV.score+=60;txt=`Gepakt! De bal ging naar ${ZN[g.shotZ]}.`}else{g.op++;txt=g.choice==null?'Je bleef staan. Goal voor '+g.opp.name+'.':`Goal voor ${g.opp.name}, de bal ging naar ${ZN[g.shotZ]}.`}
+ }
+ g.msg=txt;g.msgT=2.6;g.wait=2.6;g.ball=null;
+ if(g.role==='shoot'){g.role='keep';g.ph='run';g.pt=0;g.choice=null;g.shotZ=Math.floor(Math.random()*3);g.tell=Math.random()<0.7?g.shotZ:Math.floor(Math.random()*3)}
+ else{g.round++;if(g.round>=g.rounds){setTimeout(()=>{if(G===g)endSoccer()},1500);g.ph='done';return}g.role='shoot';g.ph='aim';g.pt=0}
+}
+function drawSoccer(){
+ const g=G,gx=W/2,gw=Math.min(W*0.62,520),gh=gw*0.33,gy=H*0.16;
+ night('#0d2a1c','#1f5a35');
+ cx.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<8;i++)cx.fillRect(0,H*0.1+i*H*0.11,W,H*0.055);
+ cx.strokeStyle='#cfd8e3';cx.lineWidth=3;cx.strokeRect(W*0.08,H*0.06,W*0.84,H*0.9);
+ cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=2;cx.strokeRect(gx-gw*0.7,gy+gh,gw*1.4,H*0.25);
+ cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(gx-gw/2,gy,gw,gh);cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=1;for(let i=1;i<12;i++){cx.beginPath();cx.moveTo(gx-gw/2+i*gw/12,gy);cx.lineTo(gx-gw/2+i*gw/12,gy+gh);cx.stroke()}for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(gx-gw/2,gy+i*gh/4);cx.lineTo(gx+gw/2,gy+i*gh/4);cx.stroke()}
+ cx.strokeStyle='#fff';cx.lineWidth=6;cx.beginPath();cx.moveTo(gx-gw/2,gy+gh);cx.lineTo(gx-gw/2,gy);cx.lineTo(gx+gw/2,gy);cx.lineTo(gx+gw/2,gy+gh);cx.stroke();
+ const keeperClub=g.role==='shoot'?g.opp:me(),shooterClub=g.role==='shoot'?me():g.opp,ks=gh*0.85;
+ let kx=gx;if(g.ph==='fly'||g.wait>0&&g.ball==null&&g.msgT>0){const z=g.role==='shoot'?g.kz:g.choice;if(z!=null&&g.ph==='fly')kx=gx+(z-1)*gw*0.32*Math.min(1,g.ball?g.ball.p*1.6:1)}
+ if(g.role==='keep'&&g.choice!=null&&g.ph==='run')kx=gx+(g.choice-1)*gw*0.08;
+ drawChar(kx,gy+gh+4,ks,keeperClub,{dir:'down',skin:CHARS.find(c=>c.club===keeperClub.id)||SKINS[0],coat:'#22304a'});
+ const bx0=gx,by0=H*0.8,sx=gx-Math.max(W*0.16,ks*0.7);
+ drawChar(sx,H*0.95,ks,shooterClub,{dir:'up',moving:g.role==='keep'&&g.ph==='run',walk:g.pt*10,skin:CHARS.find(c=>c.club===shooterClub.id)||SKINS[0],coat:'#22304a'});
+ if(g.role==='keep'&&g.ph==='run'&&g.pt>1.2){cx.fillStyle='#ffd27a';const tx=sx+(g.tell-1)*30;cx.beginPath();cx.moveTo(tx+(g.tell-1)*14,H*0.95-6);cx.lineTo(tx-8,H*0.95+4);cx.lineTo(tx+8,H*0.95+4);cx.fill()}
+ let bx=bx0,by=by0,br=Math.max(9,W*0.018);
+ if(g.ball){const tz=g.ball.z,tx=gx+(tz-1)*gw*0.34,ty=gy+gh*0.45,p=g.ball.p,over=g.role==='shoot'&&g.pow>0.92;bx=bx0+(tx-bx0)*p;by=by0+((over?gy-gh*0.6:ty)-by0)*p-Math.sin(p*Math.PI)*H*0.08;br*=1-0.45*p}
+ if(g.ph!=='done'){cx.fillStyle='#fff';cx.beginPath();cx.arc(bx,by,br,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(bx,by,br*0.35,0,7);cx.fill()}
+ if(g.role==='shoot'&&(g.ph==='aim'||g.ph==='pow')&&g.wait<=0){const a=(g.ph==='aim'?g.aim:g.lock)*0.75;cx.save();cx.translate(bx0,by0);cx.rotate(a);cx.fillStyle=g.ph==='aim'?'#ffd27a':'rgba(255,210,122,.5)';cx.fillRect(-4,-H*0.2,8,H*0.17);cx.beginPath();cx.moveTo(-14,-H*0.2);cx.lineTo(14,-H*0.2);cx.lineTo(0,-H*0.25);cx.fill();cx.restore();
+  if(g.ph==='pow'){const pw=Math.min(W*0.5,300),px=W/2-pw/2,py=H*0.93;cx.fillStyle='rgba(255,255,255,.15)';rr(cx,px,py,pw,14,7);cx.fill();cx.fillStyle='rgba(143,208,242,.5)';cx.fillRect(px+pw*0.3,py,pw*0.62,14);cx.fillStyle='rgba(255,107,129,.6)';cx.fillRect(px+pw*0.92,py,pw*0.08,14);cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-2,py-5,4,24)}}
+ const fs=Math.min(15,W*0.035);
+ pill(`${me().name} ${g.me} - ${g.op} ${g.opp.name} · ronde ${Math.min(g.round+1,g.rounds)} van ${g.rounds}`,W/2,22,fs);
+ if(g.msgT>0)pill(g.msg,W/2,H*0.5,Math.min(20,W*0.045));
+ else if(g.wait<=0&&g.ph!=='done')pill(g.role==='shoot'?(g.ph==='aim'?'Tik om te mikken':g.ph==='pow'?'Tik voor de kracht: in het blauwe stuk':''):(g.choice==null?(TOUCH?'Tik links, midden of rechts om te duiken':'Pijltjes: links, midden of rechts duiken'):'Je duikt naar '+ZN[g.choice]),W/2,H*0.5,fs);
+ else if(g.wait>0&&!g.msgT)pill(g.role==='shoot'?'Jij trapt':'Jij keept',W/2,H*0.5,Math.min(20,W*0.045));
+}
+function endSoccer(){const g=G,win=g.me>g.op,draw=g.me===g.op;EV.score+=win?150:draw?50:0;
+ endEvent(EV.score,[`Eindstand: ${me().name} ${g.me} - ${g.op} ${g.opp.name}.`,`${g.goals} keer gescoord en ${g.saves} keer gered (60 punten per stuk).`,win?'Gewonnen: +150 punten.':draw?'Gelijkspel: +50 punten.':'Verloren, volgende keer beter.'],win&&g.op===0?'Clean sheet op Bruges Street Soccer':win?'Winnaar van Bruges Street Soccer':null)}
+
+/* ----- ritme-motor voor gala en beiaard ----- */
+const CH={C:{b:48,c:[55,60,64]},G:{b:43,c:[55,59,62]},F:{b:41,c:[57,60,65]},A:{b:45,c:[57,60,64]}};
+const WALTZ=[[76,2],[79,2],[79,2],[79,4],[76,2],[74,2],[77,2],[77,2],[77,4],[74,2],[72,2],[76,2],[79,2],[84,4],[83,2],[81,2],[79,2],[77,2],[76,6],
+ [76,2],[79,2],[79,2],[79,4],[76,2],[74,2],[77,2],[81,2],[81,4],[79,2],[77,2],[76,2],[74,2],[79,4],[71,2],[74,2],[72,2],[74,2],[72,6]];
+const WALTZ_CH='CCGGCCFCCCGGGGGC';
+const SONG2=[[72,2],[72,1],[74,1],[76,2],[72,2],[79,4],[76,4],[77,2],[77,1],[76,1],[74,2],[71,2],[72,4],[67,4],
+ [72,2],[72,1],[74,1],[76,2],[79,2],[81,4],[79,4],[77,2],[76,2],[74,2],[79,2],[72,8],
+ [76,1],[76,1],[77,2],[79,4],[81,1],[81,1],[79,2],[76,4],[77,2],[74,2],[71,2],[74,2],[72,8]];
+const SONG2_CH='CCGCCFGCCFGC';
+function rhStart(o){
+ // o: song, chords, bpm, meter (achtsten per maat), lead (maten), sil: aantal silentiums, theme
+ const e=60/o.bpm/2,bar=o.meter*e,lead=o.lead*bar,ps=[...new Set(o.song.map(n=>n[0]))].sort((a,b)=>a-b),lane=m=>Math.min(3,Math.floor(ps.indexOf(m)*4/ps.length));
+ let at=0;const notes=o.song.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:lane(m),hit:null,ht:0};at+=d;return n});
+ const total=lead+at*e,sil=[];
+ for(let i=0;i<(o.nsil||0);i++){const nb=Math.round(at/o.meter),b0=3+Math.floor((i+0.3+Math.random()*0.4)*(nb-6)/(o.nsil||1)),from=lead+b0*bar,to=from+2*bar;sil.push({from,to});for(const n of notes)if(n.t>=from-0.05&&n.t<to)n.hit='rest'}
+ return Object.assign({e,bar,lead,notes,total,end:total+1.2,t0:clk()+0.35,beat:0,nbeats:Math.ceil(total/(2*e))+1,p:0,ok:0,miss:0,combo:0,best:0,pen:0,flash:[0,0,0,0],bad:[0,0,0,0],sil,geo:null},o);
+}
+function rhNow(r){return clk()-r.t0}
+function rhSil(r,t){return r.sil.find(s=>t>=s.from&&t<s.to)}
+function rhUpdate(r,dt){
+ const now=rhNow(r);
+ for(let i=0;i<4;i++){r.flash[i]=Math.max(0,r.flash[i]-dt*4);r.bad[i]=Math.max(0,r.bad[i]-dt*4)}
+ if(AC){while(r.beat<r.nbeats&&r.beat*2*r.e<now+0.25){const b=r.beat,t=r.t0+b*2*r.e,bpb=r.meter/2,leadB=r.lead*bpb;
+  if(b<leadB){tone(b%bpb===0?84:79,t,0.07,0.09,'square')}
+  else{const bi=(b-leadB)%bpb,bar=Math.floor((b-leadB)/bpb),ch=CH[r.chords[bar%r.chords.length]]||CH.C,tm=r.lead*r.bar+bar*r.bar;
+   if(!rhSil(r,tm+bi*2*r.e)){if(bi===0)tone(ch.b,t,0.4,0.22,'triangle');else ch.c.forEach(m=>tone(m,t,0.16,0.05,'square'));
+    if(r.bells&&bi===0)[84,91].forEach((m,k)=>tone(m,t+k*0.05,1.4,0.07,'sine'))}}
+  r.beat++}}
+ for(const n of r.notes)if(!n.hit&&now>n.t+0.17){n.hit='miss';n.ht=now;r.miss++;r.combo=0;r.bad[n.lane]=1}
+ const s=rhSil(r,now);if(s&&!s.shown){s.shown=true;pop('Silentium!',W/2,H*0.35,'#ff6b81')}if(s===undefined){for(const q of r.sil)if(q.shown&&!q.done&&now>=q.to){q.done=true;pop('Tempus!',W/2,H*0.35,'#8fd0f2')}}
+ return now>r.end;
+}
+function rhTap(r,lane){
+ const now=rhNow(r);if(now<r.lead-0.3)return;
+ const L=r.geo,px=L?L.x0+L.lw*(lane+0.5):W/2,py=L?L.hit-40:H*0.7;
+ if(rhSil(r,now)){r.pen++;r.combo=0;r.bad[lane]=1;pop('Strafpunten!',px,py,'#ff6b81');if(AC)tone(40,AC.currentTime,0.2,0.2,'sine');return}
+ let best=null,bd=1;for(const n of r.notes)if(!n.hit&&n.lane===lane){const d=Math.abs(now-n.t);if(d<bd){bd=d;best=n}}
+ if(!best||bd>0.2){r.combo=0;r.bad[lane]=1;if(AC)tone(40,AC.currentTime,0.15,0.18,'sine');pop('Vals!',px,py,'#ff6b81');return}
+ if(bd<=0.075){best.hit='p';r.p++;pop('Perfect',px,py,'#ffd27a')}
+ else if(bd<=0.14){best.hit='ok';r.ok++;pop('Goed',px,py,'#8fd0f2')}
+ else{best.hit='miss';r.miss++;r.combo=0;r.bad[lane]=1;pop(now<best.t?'Te vroeg':'Te laat',px,py,'#ff6b81');return}
+ best.ht=now;r.combo++;r.best=Math.max(r.best,r.combo);r.flash[lane]=1;if(AC)piano(best.m,AC.currentTime);
+}
+function rhDraw(r,wob,arrows){
+ const now=rhNow(r),k=me().cols,LA=Math.min(W*0.8,460),x0=(W-LA)/2,lw=LA/4,hit=H*0.8,pxs=H*0.72/(1.5/r.speed);r.geo={x0,lw,hit};
+ const wb=i=>wob&&!RM?Math.sin(T*1.8+i*1.3)*lw*0.14*wob:0;
+ for(let i=0;i<4;i++){const lx=x0+i*lw+wb(i);cx.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(255,255,255,.09)';cx.fillRect(lx,0,lw,H);
+  if(r.flash[i]){cx.fillStyle=`rgba(143,208,242,${0.35*r.flash[i]})`;cx.fillRect(lx,0,lw,hit)}
+  if(r.bad[i]){cx.fillStyle=`rgba(255,107,129,${0.3*r.bad[i]})`;cx.fillRect(lx,0,lw,hit)}}
+ for(const s of r.sil){const y0=hit-(s.to-now)*pxs,y1=hit-(s.from-now)*pxs;if(y1<0||y0>H)continue;cx.fillStyle='rgba(255,107,129,.12)';cx.fillRect(x0,Math.max(0,y0),LA,Math.min(H,y1)-Math.max(0,y0));label('SILENTIUM',W/2,Math.max(20,Math.min(hit-20,(y0+y1)/2)),Math.min(22,W*0.05),'rgba(255,107,129,.8)')}
+ const dark=k[k.length-1],lite=k[0]==='#ffffff'&&k.length>1?k[1]:k[0];
+ for(const n of r.notes){if(n.hit==='rest')continue;const yb=hit-(n.t-now)*pxs,h=Math.max(34,Math.min(H*0.3,n.d*pxs*0.8));if(yb-h>H||yb<-10)continue;
+  const lx=x0+n.lane*lw+wb(n.lane)+lw*0.07,tw=lw*0.86;
+  if(n.hit==='p'||n.hit==='ok'){const a=Math.max(0,1-(now-n.ht)*4);if(a<=0)continue;cx.globalAlpha=a;cx.fillStyle=lite;rr(cx,lx,hit-h,tw,h,8);cx.fill();cx.globalAlpha=1;continue}
+  cx.fillStyle=n.hit==='miss'?'#5a1a24':dark;rr(cx,lx,yb-h,tw,h,8);cx.fill();cx.strokeStyle=n.hit==='miss'?'#ff6b81':lite;cx.lineWidth=3;rr(cx,lx,yb-h,tw,h,8);cx.stroke();
+  if(arrows)label(['←','↓','↑','→'][n.lane],lx+tw/2,yb-Math.min(h,40)/2,Math.min(22,tw*0.4),lite)}
+ cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(x0,hit,LA,3);
+ if(!TOUCH)(arrows?['← D','↓ F','↑ J','→ K']:['D','F','J','K']).forEach((c,i)=>label(c,x0+lw*(i+0.5)+wb(i),hit+26,Math.min(15,W*0.036),'rgba(255,255,255,.7)'));
+ if(now<r.lead){const b=Math.floor(now/(2*r.e)),n=Math.round(r.lead/(2*r.e));pill(now<0?r.title:b<n?String(n-b):'Nu!',W/2,H*0.42,Math.min(30,W*0.065))}
+}
+function rhLaneFromX(r,x){if(!r.geo)return -1;const l=Math.floor((x-r.geo.x0)/r.geo.lw);return l>=0&&l<4?l:-1}
+const RH_KEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+
+/* ----- 3. Galabal De Zwoane ----- */
+const OUTFITS=[{name:'Hemd en jeans',mult:1,tempo:1},{name:'Strik en blazer',mult:1.25,tempo:1.12},{name:'Volledig gala',mult:1.5,tempo:1.25}];
+function startGala(oi){const o=OUTFITS[oi]||OUTFITS[0];Object.assign(G,{id:'galazwo',outfit:o,dance:0,tot:{p:0,ok:0,miss:0,best:0}});galaDance()}
+function galaDance(){const g=G,o=g.outfit;g.r=rhStart({song:WALTZ,chords:WALTZ_CH,bpm:132+g.dance*6,meter:6,lead:1,speed:(1+g.dance*0.1)*o.tempo,title:['Eerste wals','Tweede wals','Laatste wals'][g.dance]})}
+function upGala(dt){const g=G;if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.best=Math.max(g.tot.best,r.best);g.dance++;if(g.dance>=3)endGala();else{pop('Volgende dans!',W/2,H*0.4,'#ffd27a');galaDance()}}}
+function drawGala(){
+ const g=G;night('#3a1530','#140a24');
+ for(let i=0;i<3;i++){const x=W*(0.2+i*0.3),y=H*0.06;cx.strokeStyle='rgba(255,215,140,.5)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,y);cx.stroke();const rg=cx.createRadialGradient(x,y+10,0,x,y+10,70);rg.addColorStop(0,'rgba(255,215,140,.45)');rg.addColorStop(1,'rgba(255,215,140,0)');cx.fillStyle=rg;cx.fillRect(x-70,y-60,140,140);for(let j=-2;j<=2;j++){cx.fillStyle='#ffe7a8';cx.beginPath();cx.arc(x+j*9,y+10+Math.abs(j)*-2,3,0,7);cx.fill()}}
+ const cz=C.zwo;cz.cols.forEach((c,i)=>{cx.fillStyle=c;cx.globalAlpha=0.25;cx.fillRect(0,H*(0.2+i*0.04),W*0.06,H*0.04);cx.fillRect(W*0.94,H*(0.2+i*0.04),W*0.06,H*0.04)});cx.globalAlpha=1;
+ rhDraw(g.r,0,true);
+ const sz=Math.min(H*0.2,W*0.12),sw=RM?0:Math.sin(T*3)*6;
+ if(W>520){drawChar(W*0.07+sw,H*0.7,sz,me(),{dir:'right',skin:skinOf(ME),moving:true,walk:T*6});drawChar(W*0.93-sw,H*0.7,sz,C.zwo,{dir:'left',skin:CHARS.find(c=>c.club==='zwo')||SKINS[0],moving:true,walk:T*6+1})}
+ pill(`Dans ${g.dance+1} van 3 · perfect ${g.tot.p+g.r.p} · reeks ${g.r.combo}`,W/2,H-22,Math.min(14,W*0.034));
+ drawPops();
+}
+function endGala(){const g=G,t=g.tot,host=ME==='zwo'?1.1:1,base=t.p*6+t.ok*3+Math.floor(t.best/10)*15,sc=base*g.outfit.mult*host;
+ endEvent(sc,[`${t.p} perfect, ${t.ok} goed en ${t.miss} gemist over drie walsen.`,`Outfit: ${g.outfit.name} (punten x${g.outfit.mult}).`,ME==='zwo'?'Gastheer De Zwoane: 10% extra.':`Langste reeks: ${t.best}.`],t.miss<=5?'Danskoning van het Galabal De Zwoane':null)}
+
+/* ----- 4. Galabal KringBrugge: de bar ----- */
+const DRINKS=[{e:'🥂',n:'Cava',c:'#ffd27a'},{e:'🍸',n:'Gin-tonic',c:'#8fd0f2'},{e:'🍺',n:'Pint',c:'#f2b134'},{e:'💧',n:'Water',c:'#cfe8ff'}];
+function startBar(){Object.assign(G,{id:'galakb',dur:66,tickets:[],next:0.5,done:0,items:0,wrong:0,expired:0,tips:0,flash:[0,0,0,0],guests:CLUBS.filter(c=>c.id!==ME)})}
+function newTicket(){const g=G,lvl=Math.min(1,g.t/50),n=1+Math.floor(Math.random()*(1.6+lvl*1.6));const items=Array.from({length:Math.min(3,n)},()=>Math.floor(Math.random()*4));const time=Math.max(5,9-lvl*3)+items.length*1.5;return{items,pos:0,time,left:time,club:g.guests[Math.floor(Math.random()*g.guests.length)]}}
+function upBar(dt){const g=G;g.t+=dt;for(let i=0;i<4;i++)g.flash[i]=Math.max(0,g.flash[i]-dt*5);
+ g.next-=dt;if(g.next<=0&&g.tickets.length<4&&g.t<g.dur-3){g.tickets.push(newTicket());g.next=Math.max(1.6,4-g.t/25)}
+ for(const tk of g.tickets)tk.left-=dt;
+ const ex=g.tickets.filter(tk=>tk.left<=0);if(ex.length){g.expired+=ex.length;EV.score=Math.max(0,EV.score-10*ex.length);pop('Te traag! −10',W/2,H*0.4,'#ff6b81');g.tickets=g.tickets.filter(tk=>tk.left>0)}
+ if(g.t>=g.dur)endBar()}
+function barServe(i){const g=G,tk=g.tickets[0];g.flash[i]=1;if(!tk){pop('Geen bestelling',W/2,H*0.45,'#ff6b81');return}
+ if(tk.items[tk.pos]===i){tk.pos++;g.items++;if(AC)tone(88,AC.currentTime,0.12,0.08,'sine');if(tk.pos>=tk.items.length){const tip=Math.round(tk.left/tk.time*20);const p=15*tk.items.length+tip;EV.score+=p;g.tips+=tip;g.done++;g.tickets.shift();pop(`+${p}${tip?' met fooi':''}`,W/2,H*0.42,'#ffd27a')}}
+ else{tk.pos=0;g.wrong++;EV.score=Math.max(0,EV.score-5);pop('Fout drankje! −5',W/2,H*0.45,'#ff6b81');if(AC)tone(40,AC.currentTime,0.15,0.18,'sine')}}
+function drawBar(){const g=G;night('#2a0f1e','#120814');
+ cx.fillStyle='#5b3418';cx.fillRect(0,H*0.56,W,H*0.08);cx.fillStyle='#3a200e';cx.fillRect(0,H*0.64,W,H*0.36);cx.fillStyle='rgba(255,215,140,.15)';cx.fillRect(0,H*0.56,W,3);
+ for(let i=0;i<7;i++){const bx=W*(0.08+i*0.14);cx.fillStyle=['#2f6b3a','#7a2a2a','#d9b23a','#2a4a7a'][i%4];cx.fillRect(bx,H*0.14,W*0.025,H*0.1);cx.fillRect(bx+W*0.006,H*0.11,W*0.013,H*0.04)}
+ cx.fillStyle='#6b4a2a';cx.fillRect(0,H*0.24,W,6);
+ drawChar(W/2,H*0.58,Math.min(H*0.24,W*0.14),me(),{dir:'down',skin:skinOf(ME)});
+ const tw=Math.min(150,W*0.22),th=Math.min(120,H*0.22);
+ g.tickets.forEach((tk,j)=>{const x=W*0.04+j*(tw+10),y=H*0.28;if(x+tw>W)return;cx.fillStyle=j===0?'#fffbe9':'rgba(255,251,233,.75)';rr(cx,x,y,tw,th,8);cx.fill();
+  flagC(x+8,y+8,22,14,tk.club.cols);cx.fillStyle='#071638';cx.font=`700 ${Math.min(13,tw*0.09)}px Rubik, system-ui, sans-serif`;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(tk.club.name,x+36,y+15);
+  tk.items.forEach((it,k)=>{const ix=x+18+k*(tw-24)/3,iy=y+th*0.5;cx.globalAlpha=k<tk.pos?0.3:1;cx.font=`${Math.min(28,tw*0.2)}px system-ui, sans-serif`;cx.textAlign='left';cx.fillText(DRINKS[it].e,ix,iy);cx.globalAlpha=1});
+  cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(x+8,y+th-16,tw-16,8);cx.fillStyle=tk.left/tk.time<0.3?'#ff6b81':'#3a8a4c';cx.fillRect(x+8,y+th-16,(tw-16)*Math.max(0,tk.left/tk.time),8)});
+ G.btns=evButtons(DRINKS.map((d,i)=>`${d.e} ${i+1}\n${d.n}`),DRINKS.map(d=>d.c));drawButtons(G.btns,g.flash);
+ pill(`${Math.max(0,Math.ceil(g.dur-g.t))}s · ${g.done} bestellingen · ${EV.score} punten`,W/2,22,Math.min(14,W*0.034));drawPops()}
+function endBar(){const g=G;endEvent(EV.score,[`${g.done} bestellingen geserveerd, samen ${g.items} drankjes.`,`€${g.tips} aan fooi, omgerekend in punten.`,`${g.wrong} keer een fout drankje, ${g.expired} bestellingen waren te laat.`],EV.score>=700?'Galakroon van het Galabal KringBrugge':null)}
+
+/* ----- 5. Beiaard Cantus ----- */
+function startBeiaard(){Object.assign(G,{id:'beiaard',song:0,sub:'song',wob:0,tot:{p:0,ok:0,miss:0,pen:0,best:0},af:null,afWins:0,perfectLast:false});beiaardSong()}
+function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:SONG,chords:CHORDS,bpm:100,meter:8,lead:1,nsil:1,speed:1,title:'Lied 1: het lied van de Eiermarkt'},{song:SONG2,chords:SONG2_CH,bpm:116,meter:8,lead:1,nsil:2,speed:1.15,title:'Lied 2: het lied van het Belfort'},{song:SONG,chords:CHORDS,bpm:132,meter:8,lead:1,nsil:2,speed:1.3,bells:true,title:'Lied 3: met de beiaard'}][i]);g.sub='song'}
+function upBeiaard(dt){const g=G;
+ if(g.sub==='song'){if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.pen+=r.pen;g.tot.best=Math.max(g.tot.best,r.best);if(g.song===2){g.perfectLast=r.miss===0;endBeiaard();return}g.sub='af';g.af={pos:0,dir:1,zone:0.2+Math.random()*0.6,t:0,done:null,wait:0}}}
+ else if(g.sub==='af'){const a=g.af;if(a.done!=null){a.wait+=dt;if(a.wait>1.4){g.song++;beiaardSong()}return}a.t+=dt;a.pos+=a.dir*dt*1.15;if(a.pos>1){a.pos=2-a.pos;a.dir=-1}if(a.pos<0){a.pos=-a.pos;a.dir=1}if(a.t>6)beiaardAF()}}
+function beiaardAF(){const g=G,a=g.af;if(!a||a.done!=null)return;const ok=Math.abs(a.pos-a.zone)<0.09&&a.t<=6;a.done=ok;if(ok){g.afWins++;EV.score+=40;pop('Ad fundum! +40',W/2,H*0.4,'#ffd27a');g.wob=Math.max(0,g.wob-0.3)}else{g.wob+=0.6;pop('Strafpint!',W/2,H*0.4,'#ff6b81')}}
+function drawBeiaard(){const g=G;night('#081436','#1a1030');
+ const bx=W*0.5,bw=Math.min(90,W*0.12);cx.fillStyle='rgba(42,74,142,.55)';cx.fillRect(bx-bw/2,H*0.08,bw,H);cx.fillRect(bx-bw*0.35,0,bw*0.7,H*0.1);cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(bx,H*0.16,bw*0.16,0,7);cx.fill();
+ if(g.sub==='song'){rhDraw(g.r,g.wob,false);pill(`${g.r.title} · perfect ${g.tot.p+g.r.p} · reeks ${g.r.combo}`,W/2,H-22,Math.min(14,W*0.032))}
+ else{const a=g.af,x0=W*0.15,bw2=W*0.7,by=H*0.6,bh=Math.max(20,H*0.05);pill('De senior: "Ad fundum!" Tik als het streepje in het vak staat',W/2,H*0.4,Math.min(16,W*0.035));
+  cx.fillStyle='rgba(255,255,255,.12)';rr(cx,x0,by,bw2,bh,bh/2);cx.fill();cx.fillStyle='#8fd0f2';cx.fillRect(x0+(a.zone-0.09)*bw2,by,0.18*bw2,bh);cx.fillStyle='#fff';cx.fillRect(x0+a.pos*bw2-2,by-8,4,bh+16);
+  if(a.done!=null)pill(a.done?'Glas leeg!':'Gemorst: strafpint',W/2,H*0.75,Math.min(20,W*0.045))}
+ drawPops()}
+function endBeiaard(){const g=G,t=g.tot,bonus=g.perfectLast?100:0,sc=EV.score+t.p*4+t.ok*2+Math.floor(t.best/10)*10-t.pen*15+bonus;
+ endEvent(sc,[`${t.p} perfect, ${t.ok} goed en ${t.miss} gemist over drie liederen.`,`${g.afWins} van de 2 ad fundums gehaald.`,t.pen?`${t.pen} keer getikt tijdens Silentium: −${t.pen*15} strafpunten.`:'Geen enkele keer gezondigd tegen Silentium.',bonus?'Het laatste lied foutloos met de beiaard mee: +100 beiaardbonus.':'Je punten tellen mee voor de Beiaardbeker van '+me().name+' in het clubklassement.'],bonus?'Beiaardbonus van de Beiaard Cantus':null)}
+
+/* ----- verdeling ----- */
+function upEvent(dt){if(!G||!EV)return;({welcome:upWelcome,soccer:upSoccer,galazwo:upGala,galakb:upBar,beiaard:upBeiaard})[G.id](dt)}
+function drawEvent(){if(!G||!EV)return;({welcome:drawWelcome,soccer:drawSoccer,galazwo:drawGala,galakb:drawBar,beiaard:drawBeiaard})[G.id]()}
+function eventTap(x,y){const g=G;if(!g||!EV)return;
+ if(g.id==='welcome'||g.id==='galakb'){const b=g.btns&&hitButton(g.btns,x,y);if(b)(g.id==='welcome'?welcomeLure:barServe)(b.i);return}
+ if(g.id==='soccer'){soccerTap(x);return}
+ if(g.id==='galazwo'){const l=rhLaneFromX(g.r,x);if(l>=0)rhTap(g.r,l);return}
+ if(g.id==='beiaard'){if(g.sub==='af'){beiaardAF();return}const l=rhLaneFromX(g.r,x);if(l>=0)rhTap(g.r,l)}}
+function eventKey(e){const g=G;if(!g||!EV)return false;const c=e.code;
+ if(g.id==='welcome'||g.id==='galakb'){const i={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3}[c];if(i!=null){(g.id==='welcome'?welcomeLure:barServe)(i);return true}return false}
+ if(g.id==='soccer')return soccerKey(c);
+ if(g.id==='beiaard'&&g.sub==='af'){if(c==='Space'||c==='Enter'||RH_KEYS[c]!=null){beiaardAF();return true}return false}
+ if(RH_KEYS[c]!=null){rhTap(g.r,RH_KEYS[c]);return true}return false}
+
 /* ---------- loop ---------- */
 function update(dt){
  if(G&&G.pops){for(const p of G.pops)p.a+=dt;G.pops=G.pops.filter(p=>p.a<1)}
- if(mode==='af'&&G)upAF(dt);else if(mode==='stack'&&G)upStack(dt);else if(mode==='cantus'&&G)upCantus(dt);else if(mode==='world'&&S.phase!=='end')upWorld(dt);
+ if(mode==='af'&&G)upAF(dt);else if(mode==='stack'&&G)upStack(dt);else if(mode==='cantus'&&G)upCantus(dt);else if(mode==='world'&&S.phase!=='end')upWorld(dt);else if(mode==='ev')upEvent(dt);
 }
 function draw(){
  cx.setTransform(DPR,0,0,DPR,0,0);
@@ -1294,7 +1621,7 @@ function draw(){
  const amp=!RM&&S.zat>30?(S.zat-30)/70*6:0;
  cx.save();
  if(amp){cx.translate(W/2+Math.sin(T*1.3)*amp,H/2+Math.cos(T*1.1)*amp*0.5);cx.rotate(Math.sin(T*0.9)*amp*0.003);cx.scale(1.03,1.03);cx.translate(-W/2,-H/2)}
- if(mode==='af'&&G)drawAF();else if(mode==='stack'&&G)drawStack();else if(mode==='cantus'&&G)drawCantus();else if(mode==='world')drawWorld();else{drawPlaza(0);if(mode==='bid')dim(0.3)}
+ if(mode==='af'&&G)drawAF();else if(mode==='stack'&&G)drawStack();else if(mode==='cantus'&&G)drawCantus();else if(mode==='world')drawWorld();else if(mode==='ev'&&G)drawEvent();else{drawPlaza(0);if(mode==='bid')dim(0.3)}
  cx.restore();
 }
 function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;T+=dt;if(W&&H&&SC&&S){update(dt);draw()}requestAnimationFrame(loop)}
@@ -1303,7 +1630,7 @@ const ro=new ResizeObserver(fit);ro.observe(cv);
 if(document.fonts)document.fonts.ready.then(()=>{if(W)buildScene()});
 
 /* ---------- boot ---------- */
-function route(){({world:enterWorld,place:enterWorld,job:showIntro,start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd,wheel:()=>showWheel('')}[S.phase]||showStart)()}
+function route(){({evintro:showStart,event:showStart,evend:showStart,world:enterWorld,place:enterWorld,job:showIntro,start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd,wheel:()=>showWheel('')}[S.phase]||showStart)()}
 function setClub(id){if(!C[id]||id===ME||(S&&S.phase!=='start'&&S.phase!=='end'))return;ME=id;buildNight();S=fresh();try{localStorage.setItem('eiermarkt-club',id)}catch(e){}render();$('inc').innerHTML=incRows();if(SC)buildScene()}
 function start(){
  try{const c=localStorage.getItem('eiermarkt-club');if(C[c]){ME=c;buildNight()}}catch(e){}
