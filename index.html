@@ -399,7 +399,7 @@ function showStart(){
  show(`<h2>Eén nacht op de Eiermarkt</h2>
  <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein. Je loopt zelf rond: het duel wacht bij de fontein, en in de cafés vind je opdrachten.</p>
  ${locked?'':`<label class="pick">Speel voor <select id="clubpick">${CLUBS.map(c=>`<option value="${c.id}" ${c.id===ME?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}</select></label>`}
- <label class="pick">Personage <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''}>${k.name}</option>`).join('')}</select></label>
+ <label class="pick">${skinOf(ME).img?`<img src="${skinOf(ME).img}" alt="" width="34" height="56" style="object-fit:contain">`:''}Personage <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''}>${k.name}</option>`).join('')}</select></label>
  <ul class="list">
   <li><strong>Geld.</strong> ${m.name} verdient €${m.inc} per uur en begint met €${m.kas}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
   <li><strong>Drank.</strong> Elk ad fundum doet je zatmeter stijgen. Op 100% laat de portier je niet meer binnen.</li>
@@ -409,7 +409,7 @@ function showStart(){
  ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
  <div class="row"><button class="btn" data-act="begin">Start de nacht</button></div>`);
- const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>setSkin(sk.value));
+ const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>{setSkin(sk.value);showStart()});
  const sel=card.querySelector('#clubpick');if(sel)sel.addEventListener('change',()=>{setClub(sel.value);showStart()});
 }
 function showIntro(){
@@ -923,18 +923,27 @@ const SKINS=[
 /* Eigen tekeningen per club: zet de PNG in de map chars/ en voeg hier een regel toe.
    club: 'kb','zwo','bri','aet','ado','sda','melk' of null voor alle clubs.
    Voorbeeld: {id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'} */
-const CHARS=[];
+const CHARS=[
+ {id:'kb-char',name:'Personage van KringBrugge',club:'kb',img:'chars/kb.png'},
+ {id:'zwo-char',name:'Personage van De Zwoane',club:'zwo',img:'chars/zwo.png'},
+ {id:'bri-char',name:'Personage van Brihos',club:'bri',img:'chars/bri.png'},
+ {id:'aet-char',name:'Personage van Aethyra',club:'aet',img:'chars/aet.png'},
+ {id:'ado-char',name:'Personage van Ad Omnes',club:'ado',img:'chars/ado.png'},
+ {id:'sda-char',name:'Personage van SDA',club:'sda',img:'chars/sda.png'},
+ {id:'melk-char',name:'Personage van MELK',club:'melk',img:'chars/melk.png'},
+];
 const IMGS={};
 function charImg(c){if(!c.img)return null;let i=IMGS[c.img];if(!i){i=new Image();i.src=c.img;IMGS[c.img]=i}return i.complete&&i.naturalWidth?i:null}
-function skinsFor(club){return SKINS.concat(CHARS.filter(c=>!c.club||c.club===club))}
-function skinOf(club){let id='lint';try{id=localStorage.getItem('eiermarkt-skin-'+club)||'lint'}catch(e){}return skinsFor(club).find(s=>s.id===id)||SKINS[0]}
+CHARS.forEach(charImg);
+function skinsFor(club){return CHARS.filter(c=>!c.club||c.club===club).concat(SKINS)}
+function skinOf(club){const all=skinsFor(club);let id=null;try{id=localStorage.getItem('eiermarkt-skin-'+club)}catch(e){}return all.find(s=>s.id===id)||all[0]}
 function setSkin(id){try{localStorage.setItem('eiermarkt-skin-'+ME,id)}catch(e){}}
 
 function drawChar(x,y,s,club,o){
  const k=club.cols,dir=o.dir||'down',sw=o.moving?Math.sin(o.walk||0):0,bob=o.moving?Math.abs(Math.cos(o.walk||0))*s*0.03:(RM?0:Math.sin(T*2+(o.ph||0))*s*0.008);
  cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x,y,s*0.22,s*0.07,0,0,7);cx.fill();
  const sk=o.skin||SKINS[0],im=sk.img?charImg(sk):null;
- if(im){const h=s*1.05,w=h*im.naturalWidth/im.naturalHeight;cx.save();cx.translate(x,y-bob);if(dir==='left')cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();return}
+ if(im){const h=s*1.3,w=h*im.naturalWidth/im.naturalHeight;cx.save();cx.translate(x,y-bob);if(dir==='left')cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();return}
  const coat=sk.id==='kiel'?'#efece2':(o.coat||'#262c45'),tone=o.tone||'#f1c9a5',side=dir==='left'||dir==='right',fl=dir==='left'?-1:1;
  // benen
  cx.fillStyle='#1b2036';
@@ -1139,7 +1148,7 @@ function drawWorld(){
  for(const n of NPCS)ents.push({y:n.y,f:()=>drawChar(n.x,n.y,68,C[n.c],n)});
  if(S.phase!=='end'&&S.hour<6){const o=opp();ents.push({y:OPPP.y,f:()=>{
   const fx=OPPP.x+34,fy=OPPP.y;cx.fillStyle='#ddd';cx.fillRect(fx,fy-120,3,122);const sw=RM?0:Math.sin(T*2)*4;o.cols.forEach((col,i)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(fx+3,fy-120+i*36/o.cols.length);cx.lineTo(fx+50+sw,fy-120+i*36/o.cols.length+sw*0.3);cx.lineTo(fx+50+sw,fy-120+(i+1)*36/o.cols.length+sw*0.3);cx.lineTo(fx+3,fy-120+(i+1)*36/o.cols.length);cx.fill()});
-  drawChar(OPPP.x,OPPP.y,80,o,{dir:'down',skin:SKINS[1],coat:'#2f2a3c',tone:'#e0ac85',hair:'#1a1410',ph:1});
+  drawChar(OPPP.x,OPPP.y,80,o,{dir:'down',skin:CHARS.find(c=>c.club===o.id)||SKINS[1],coat:'#2f2a3c',tone:'#e0ac85',hair:'#1a1410',ph:1});
   const by=OPPP.y-112+(RM?0:Math.sin(T*3)*3);cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(OPPP.x,by,13,0,7);cx.fill();cx.fillStyle='#071638';cx.font='700 18px Rubik, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',OPPP.x,by+1)}})}
  const name=ACC.profile&&ACC.profile.username?ACC.profile.username:'Jij';
  ents.push({y:P.y,f:()=>drawChar(P.x,P.y,74,me(),{dir:P.dir,walk:P.walk,moving:P.moving,skin:skinOf(ME),coat:'#1f3350',tone:'#f1c9a5',hair:'#3b2414'})});

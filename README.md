@@ -10,7 +10,7 @@ De website draait op GitHub Pages. De publishable key in `index.html` mag openba
 
 ## Personages
 
-Elke club kiest in het startscherm een personage. Er zijn vier getekende stijlen (lint, studentenpet, sjaal, doopkiel). Eigen tekeningen zet je als PNG met transparante achtergrond in de map `chars/`, en je voegt per tekening één regel toe aan de lijst `CHARS` in `index.html`, bijvoorbeeld:
+Elke club kiest in het startscherm een personage. Standaard is dat de getekende figuur van de club (in `chars/`), daarnaast zijn er vier eenvoudige stijlen (lint, studentenpet, sjaal, doopkiel). Nieuwe tekeningen zet je als PNG met transparante achtergrond in de map `chars/`, en je voegt per tekening één regel toe aan de lijst `CHARS` in `index.html`, bijvoorbeeld:
 
 ```js
 {id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'}
