@@ -450,17 +450,16 @@ function showResult(){
  <p>${r.msg}</p>
  <p class="${r.win?'ok':'warn'}">${r.win?`+3 punten voor ${me().name}.`:`+3 punten voor ${o.name}.`}</p>
  <div class="disc"><strong>Elders op het plein</strong>${r.others.map(([w,l])=>`<span>${flagH(C[w])} ${C[w].name} won van ${C[l].name}</span>`).join('')}</div>
- <div class="row">${S.spins>0?'<button class="btn" data-act="wheel" style="background:#ffd27a">Draai aan het rad</button>':`<button class="btn" data-act="next">${S.hour<NIGHT.length-1?'Naar '+NIGHT[S.hour+1].t:'Sluitingstijd: eindklassement'}</button>`}</div>
+ <div class="row">${S.spins>0?'<button class="btn" data-act="wheel" style="background:#ffd27a">Draai aan het rad</button>':`<button class="btn" data-act="next">${S.hour<NIGHT.length-1?'Naar '+NIGHT[S.hour+1].t:'Nacht afsluiten'}</button>`}</div>
  ${S.hour<NIGHT.length-1?`<p class="small">Om ${NIGHT[S.hour+1].t} komt er €${me().inc} bij in de kas van ${me().name}.</p>`:''}`);
 }
 function showEnd(){
  const t=standings(),{rank,wins,score}=nightScore(),b=best();
  show(`<h2>${rank===1?'Koning van de Eiermarkt!':`Plaats ${rank} van 7`}</h2>
  <p>${rank===1?`${me().name} sluit de nacht af als baas van de Eiermarkt: het duel gewonnen en nog €${S.kas[ME]} in kas.`:`${t[0].name} gaat met de kroon naar huis. ${me().name} ${wins?'won':'verloor'} het duel en heeft nog €${S.kas[ME]} in kas. Volgende nacht revanche.`}</p>
- <ol class="rows">${rankRows()}</ol>
- <div class="disc"><strong>Score van deze nacht: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
+<div class="disc"><strong>Score van deze nacht: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
  ${b?`<p class="small">Jouw beste nacht met ${me().name}: score ${b.score||'?'}, plaats ${b.rank}.</p>`:''}
- <div class="row"><button class="btn" data-act="again">Nog een nacht</button>${ACC.user?'':'<button class="btn alt" data-act="login">Aanmelden</button>'}</div>`);
+ <div class="row"><button class="btn" data-act="again">${nextEvent()?'Naar het evenement: '+nextEvent().name:'Volgende nacht'}</button>${ACC.user?'':'<button class="btn alt" data-act="login">Aanmelden</button>'}</div>`);
 }
 function save(){const{rank,wins,score}=nightScore();try{const b=best();if(!b||score>(b.score||0))localStorage.setItem(KEY(),JSON.stringify({rank,wins,score}))}catch(e){}}
 
@@ -1298,18 +1297,18 @@ function drawCantus(){
 const EVENTS=[
  {id:'welcome',night:2,name:'Student Welcome',place:'De markt met de standjes',
   txt:'Het academiejaar begint en elke club staat met een standje klaar. Haal zo veel mogelijk nieuwe schachten binnen.',
-  how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club.'},
+  how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club. Hoe langer je bezig bent, hoe sneller en drukker het wordt.'},
  {id:'soccer',night:3,name:'Bruges Street Soccer',place:'Het kooiveldje',
   txt:'Een penaltyreeks tegen een andere club. Om beurten trap je en keep je, acht keer.',
-  how:'Trappen: tik als de pijl de goede kant op wijst, en tik nog eens om de kracht te kiezen. Niet te zacht, niet over. Keepen: kies links, midden of rechts (pijltjes of tikken) voor de bal vertrekt. Let op de voet van de schutter.'},
+  how:'Trappen: tik als de pijl naar een hoek wijst, en tik nog eens als het witte streepje in het groene stuk van de krachtbalk staat (grijs is te zacht, rood gaat over). Keepen: kies links, midden of rechts met de pijltjes ← ↓ →, of tik op dat deel van het doel, voor de bal vertrekt. Let op de voet van de schutter.'},
  {id:'galazwo',night:4,name:'Galabal De Zwoane',place:'De balzaal',
   txt:'De Zwoane geeft het galabal van het eerste semester. Kies je outfit en dans drie walsen.',
-  how:'Pijlen vallen naar beneden op de maat van de wals. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
+  how:'Pijlen vallen naar beneden op de maat van de wals. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. De eerste wals is rustig, de tweede iets sneller en de laatste is echt moeilijk. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
  {id:'galakb',night:5,name:'Galabal KringBrugge',place:'De bar van het gala',
   txt:'KringBrugge geeft het galabal van het tweede semester. Jij staat achter de bar.',
   how:'Bestellingen komen binnen op bonnetjes. Zet de drankjes van het eerste bonnetje in de juiste volgorde op de toog, met 1, 2, 3 en 4 of de knoppen. Snel serveren levert fooi op. Een fout drankje kost punten en het bonnetje begint opnieuw.'},
  {id:'beiaard',night:6,name:'Beiaard Cantus',place:'De Markt, onder het Belfort',
-  txt:'De grote cantus voor alle clubs samen. Drie liederen, steeds sneller, met tussendoor een ad fundum.',
+  txt:'De grote cantus voor alle clubs samen. Drie liederen (Io Vivat, The Wild Rover en Loch Lomond), steeds sneller, met tussendoor een ad fundum.',
   how:'Tik de tegels op de maat zoals in \'t Cachot. Roept de senior "Silentium!", dan stopt het lied: tik dan niet, anders krijg je strafpunten. Bij "Tempus!" gaat het verder. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
 ];
 const EV_KEY=()=>'eiermarkt-cycle-'+(ACC.user?ACC.user.id:'gast');
@@ -1374,11 +1373,12 @@ function startWelcome(){
 }
 function upWelcome(dt){
  const g=G;g.t+=dt;for(let i=0;i<4;i++)g.flash[i]=Math.max(0,g.flash[i]-dt*5);
- const lane=H*0.66,spd=W*(0.11+0.08*Math.min(1,g.t/g.dur));
- g.next-=dt;if(g.next<=0&&g.t<g.dur-2){const r=g.r;g.studs.push({x:-30,y:lane+(r()-0.5)*H*0.04,need:Math.floor(r()*4),st:'walk',coat:g.coats[Math.floor(r()*6)],tone:g.tones[Math.floor(r()*4)],hair:g.hairs[Math.floor(r()*4)],walk:0,tx:0,ty:0,ph:r()*6});g.next=Math.max(0.75,1.7-g.t/50)+r()*0.4}
+ const lane=H*0.66,prog=Math.min(1,g.t/g.dur),spd=W*(0.1+0.32*Math.pow(prog,1.4));
+ const lv=Math.floor(g.t/15);if(lv>(g.lv||0)){g.lv=lv;pop(['','Sneller!','Nog sneller!','Volle rush!'][Math.min(3,lv)],W/2,H*0.3,'#ffd27a')}
+ g.next-=dt;if(g.next<=0&&g.t<g.dur-2){const r=g.r;g.studs.push({x:-30,y:lane+(r()-0.5)*H*0.04,need:Math.floor(r()*4),st:'walk',coat:g.coats[Math.floor(r()*6)],tone:g.tones[Math.floor(r()*4)],hair:g.hairs[Math.floor(r()*4)],walk:0,tx:0,ty:0,ph:r()*6});g.next=Math.max(0.32,1.6-g.t/38)+r()*0.25*(1-prog)}
  for(const s of g.studs){s.walk+=dt*9;
   if(s.st==='walk'){s.x+=spd*dt;if(s.x>W*0.66&&!s.done){s.done=true;s.st='gone';g.missed++;g.combo=0;pop('Gemist',W*0.66,lane-H*0.25,'#ff6b81')}}
-  else{const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d>4){s.x+=dx/d*spd*2.2*dt;s.y+=dy/d*spd*2.2*dt}else s.arrived=true}
+  else if(s.st!=='gone'){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d>4){s.x+=dx/d*spd*2.2*dt;s.y+=dy/d*spd*2.2*dt}else s.arrived=true}
   if(s.st==='gone')s.x+=spd*dt}
  g.studs=g.studs.filter(s=>s.x<W+60&&!(s.st==='yes'&&s.arrived&&(s.t2=(s.t2||0)+dt)>0.5)&&!(s.st==='no'&&s.arrived));
  if(g.t>=g.dur)endWelcome();
@@ -1414,8 +1414,9 @@ function startSoccer(){
 }
 const zoneOf=a=>a<-0.33?0:a>0.33?2:1,ZN=['links','midden','rechts'];
 function upSoccer(dt){
- const g=G;g.t+=dt;g.pt+=dt;g.msgT=Math.max(0,g.msgT-dt);
- if(g.wait>0){g.wait-=dt;return}
+ const g=G;g.t+=dt;g.msgT=Math.max(0,g.msgT-dt);
+ if(g.wait>0){g.wait-=dt;g.pt=0;return}
+ g.pt+=dt;
  if(g.role==='shoot'){
   if(g.ph==='aim')g.aim=Math.sin(g.pt*2.6);
   else if(g.ph==='pow'){g.pow=Math.abs(((g.pt*1.3)%2)-1);g.pow=1-g.pow}
@@ -1465,12 +1466,15 @@ function drawSoccer(){
  if(g.ball){const tz=g.ball.z,tx=gx+(tz-1)*gw*0.34,ty=gy+gh*0.45,p=g.ball.p,over=g.role==='shoot'&&g.pow>0.92;bx=bx0+(tx-bx0)*p;by=by0+((over?gy-gh*0.6:ty)-by0)*p-Math.sin(p*Math.PI)*H*0.08;br*=1-0.45*p}
  if(g.ph!=='done'){cx.fillStyle='#fff';cx.beginPath();cx.arc(bx,by,br,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(bx,by,br*0.35,0,7);cx.fill()}
  if(g.role==='shoot'&&(g.ph==='aim'||g.ph==='pow')&&g.wait<=0){const a=(g.ph==='aim'?g.aim:g.lock)*0.75;cx.save();cx.translate(bx0,by0);cx.rotate(a);cx.fillStyle=g.ph==='aim'?'#ffd27a':'rgba(255,210,122,.5)';cx.fillRect(-4,-H*0.2,8,H*0.17);cx.beginPath();cx.moveTo(-14,-H*0.2);cx.lineTo(14,-H*0.2);cx.lineTo(0,-H*0.25);cx.fill();cx.restore();
-  if(g.ph==='pow'){const pw=Math.min(W*0.5,300),px=W/2-pw/2,py=H*0.93;cx.fillStyle='rgba(255,255,255,.15)';rr(cx,px,py,pw,14,7);cx.fill();cx.fillStyle='rgba(143,208,242,.5)';cx.fillRect(px+pw*0.3,py,pw*0.62,14);cx.fillStyle='rgba(255,107,129,.6)';cx.fillRect(px+pw*0.92,py,pw*0.08,14);cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-2,py-5,4,24)}}
+  if(g.ph==='pow'){const pw=Math.min(W*0.7,380),px=W/2-pw/2,py=H*0.9,bh=18,ls=Math.min(12,W*0.028);cx.fillStyle='rgba(160,160,170,.55)';cx.fillRect(px,py,pw*0.3,bh);cx.fillStyle='#3a8a4c';cx.fillRect(px+pw*0.3,py,pw*0.62,bh);cx.fillStyle='#c8102e';cx.fillRect(px+pw*0.92,py,pw*0.08,bh);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(px,py,pw,bh);
+  label('te zacht',px+pw*0.15,py+bh+12,ls,'#ddd');label('GOED',px+pw*0.61,py+bh+12,ls,'#b9e7a5');label('over',px+pw*0.96,py+bh+12,ls,'#ff9aa8');cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-3,py-7,6,bh+14)}}
+ if(g.role==='keep'&&(g.ph==='run'||g.wait>0)&&g.ph!=='done'&&!g.msgT){const zw=gw/3;['← links','↓ midden','→ rechts'].forEach((t,i)=>{const zx=gx-gw/2+i*zw,sel=g.choice===i;cx.fillStyle=sel?'rgba(255,210,122,.35)':'rgba(255,255,255,.08)';cx.fillRect(zx+3,gy+3,zw-6,gh-6);cx.strokeStyle=sel?'#ffd27a':'rgba(255,255,255,.35)';cx.lineWidth=2;cx.strokeRect(zx+3,gy+3,zw-6,gh-6);label(t,zx+zw/2,gy-10,Math.min(16,W*0.035),sel?'#ffd27a':'#fff')});
+  if(g.ph==='run'&&g.wait<=0){const left=Math.max(0,1-g.pt/1.9),bw=gw*0.6;cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(gx-bw/2,gy-32,bw,6);cx.fillStyle='#ffd27a';cx.fillRect(gx-bw/2,gy-32,bw*left,6)}}
  const fs=Math.min(15,W*0.035);
  pill(`${me().name} ${g.me} - ${g.op} ${g.opp.name} · ronde ${Math.min(g.round+1,g.rounds)} van ${g.rounds}`,W/2,22,fs);
  if(g.msgT>0)pill(g.msg,W/2,H*0.5,Math.min(20,W*0.045));
- else if(g.wait<=0&&g.ph!=='done')pill(g.role==='shoot'?(g.ph==='aim'?'Tik om te mikken':g.ph==='pow'?'Tik voor de kracht: in het blauwe stuk':''):(g.choice==null?(TOUCH?'Tik links, midden of rechts om te duiken':'Pijltjes: links, midden of rechts duiken'):'Je duikt naar '+ZN[g.choice]),W/2,H*0.5,fs);
- else if(g.wait>0&&!g.msgT)pill(g.role==='shoot'?'Jij trapt':'Jij keept',W/2,H*0.5,Math.min(20,W*0.045));
+ else if(g.wait<=0&&g.ph!=='done')pill(g.role==='shoot'?(g.ph==='aim'?'Jij trapt: tik als de pijl naar een hoek wijst':g.ph==='pow'?'Tik als het witte streepje in het groene stuk staat':''):(g.choice==null?(TOUCH?'Jij keept: tik op links, midden of rechts in het doel, voor de bal vertrekt':'Jij keept: kies links, midden of rechts met ← ↓ → (of klik in het doel), voor de bal vertrekt'):'Je duikt naar '+ZN[g.choice]+'. Wacht op de bal…'),W/2,H*0.5,fs);
+ else if(g.wait>0&&!g.msgT)pill(g.role==='shoot'?'Jij trapt':'Jij keept: duik links, midden of rechts',W/2,H*0.5,Math.min(20,W*0.045));
 }
 function endSoccer(){const g=G,win=g.me>g.op,draw=g.me===g.op;EV.score+=win?150:draw?50:0;
  endEvent(EV.score,[`Eindstand: ${me().name} ${g.me} - ${g.op} ${g.opp.name}.`,`${g.goals} keer gescoord en ${g.saves} keer gered (60 punten per stuk).`,win?'Gewonnen: +150 punten.':draw?'Gelijkspel: +50 punten.':'Verloren, volgende keer beter.'],win&&g.op===0?'Clean sheet op Bruges Street Soccer':win?'Winnaar van Bruges Street Soccer':null)}
@@ -1489,7 +1493,7 @@ function rhStart(o){
  const e=60/o.bpm/2,bar=o.meter*e,lead=o.lead*bar,ps=[...new Set(o.song.map(n=>n[0]))].sort((a,b)=>a-b),lane=m=>Math.min(3,Math.floor(ps.indexOf(m)*4/ps.length));
  let at=0;const notes=o.song.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:lane(m),hit:null,ht:0};at+=d;return n});
  const total=lead+at*e,sil=[];
- for(let i=0;i<(o.nsil||0);i++){const nb=Math.round(at/o.meter),b0=3+Math.floor((i+0.3+Math.random()*0.4)*(nb-6)/(o.nsil||1)),from=lead+b0*bar,to=from+2*bar;sil.push({from,to});for(const n of notes)if(n.t>=from-0.05&&n.t<to)n.hit='rest'}
+ for(let i=0;i<(o.nsil||0);i++){const nb=Math.round(at/o.meter),b0=3+Math.floor((i+0.3+Math.random()*0.4)*(nb-6)/(o.nsil||1)),from=lead+b0*bar,to=from+(o.silBars||2)*bar;sil.push({from,to});for(const n of notes)if(n.t>=from-0.05&&n.t<to)n.hit='rest'}
  return Object.assign({e,bar,lead,notes,total,end:total+1.2,t0:clk()+0.35,beat:0,nbeats:Math.ceil(total/(2*e))+1,p:0,ok:0,miss:0,combo:0,best:0,pen:0,flash:[0,0,0,0],bad:[0,0,0,0],sil,geo:null},o);
 }
 function rhNow(r){return clk()-r.t0}
@@ -1541,7 +1545,9 @@ const RH_KEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,A
 /* ----- 3. Galabal De Zwoane ----- */
 const OUTFITS=[{name:'Hemd en jeans',mult:1,tempo:1},{name:'Strik en blazer',mult:1.25,tempo:1.12},{name:'Volledig gala',mult:1.5,tempo:1.25}];
 function startGala(oi){const o=OUTFITS[oi]||OUTFITS[0];Object.assign(G,{id:'galazwo',outfit:o,dance:0,tot:{p:0,ok:0,miss:0,best:0}});galaDance()}
-function galaDance(){const g=G,o=g.outfit;g.r=rhStart({song:WALTZ,chords:WALTZ_CH,bpm:132+g.dance*6,meter:6,lead:1,speed:(1+g.dance*0.1)*o.tempo,title:['Eerste wals','Tweede wals','Laatste wals'][g.dance]})}
+// wals 1 blijft rustig, wals 2 iets sneller, wals 3 is snel, dubbel zo lang en met extra tussennoten
+const WALTZ_HARD=(()=>{const ps=[...new Set(WALTZ.map(n=>n[0]))].sort((a,b)=>a-b);const out=[];WALTZ.forEach(([m,d],i)=>{if(d<2){out.push([m,d]);return}const k=ps.indexOf(m),nb=ps[Math.max(0,Math.min(ps.length-1,k+(i%2?1:-1)))];out.push([m,1],[nb===m?ps[(k+2)%ps.length]:nb,1]);if(d>2)out.push([m,d-2])});return out})();
+function galaDance(){const g=G,o=g.outfit,d=g.dance;g.r=rhStart({song:d===2?WALTZ.concat(WALTZ_HARD):WALTZ,chords:WALTZ_CH,bpm:[132,144,168][d],meter:6,lead:1,speed:[1,1.15,1.45][d]*o.tempo,title:['Eerste wals','Tweede wals: iets sneller','Laatste wals: volle snelheid'][d]})}
 function upGala(dt){const g=G;if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.best=Math.max(g.tot.best,r.best);g.dance++;if(g.dance>=3)endGala();else{pop('Volgende dans!',W/2,H*0.4,'#ffd27a');galaDance()}}}
 function drawGala(){
  const g=G;night('#3a1530','#140a24');
@@ -1557,7 +1563,7 @@ function endGala(){const g=G,t=g.tot,host=ME==='zwo'?1.1:1,base=t.p*6+t.ok*3+Mat
  endEvent(sc,[`${t.p} perfect, ${t.ok} goed en ${t.miss} gemist over drie walsen.`,`Outfit: ${g.outfit.name} (punten x${g.outfit.mult}).`,ME==='zwo'?'Gastheer De Zwoane: 10% extra.':`Langste reeks: ${t.best}.`],t.miss<=5?'Danskoning van het Galabal De Zwoane':null)}
 
 /* ----- 4. Galabal KringBrugge: de bar ----- */
-const DRINKS=[{e:'🥂',n:'Cava',c:'#ffd27a'},{e:'🍸',n:'Gin-tonic',c:'#8fd0f2'},{e:'🍺',n:'Pint',c:'#f2b134'},{e:'💧',n:'Water',c:'#cfe8ff'}];
+const DRINKS=[{e:'🥂',n:'Cava',c:'#ffd27a'},{e:'⚡',n:'Vodka Red Bull',c:'#8fd0f2'},{e:'🍺',n:'Pint',c:'#f2b134'},{e:'💧',n:'Water',c:'#cfe8ff'}];
 function startBar(){Object.assign(G,{id:'galakb',dur:66,tickets:[],next:0.5,done:0,items:0,wrong:0,expired:0,tips:0,flash:[0,0,0,0],guests:CLUBS.filter(c=>c.id!==ME)})}
 function newTicket(){const g=G,lvl=Math.min(1,g.t/50),n=1+Math.floor(Math.random()*(1.6+lvl*1.6));const items=Array.from({length:Math.min(3,n)},()=>Math.floor(Math.random()*4));const time=Math.max(5,9-lvl*3)+items.length*1.5;return{items,pos:0,time,left:time,club:g.guests[Math.floor(Math.random()*g.guests.length)]}}
 function upBar(dt){const g=G;g.t+=dt;for(let i=0;i<4;i++)g.flash[i]=Math.max(0,g.flash[i]-dt*5);
@@ -1583,8 +1589,21 @@ function drawBar(){const g=G;night('#2a0f1e','#120814');
 function endBar(){const g=G;endEvent(EV.score,[`${g.done} bestellingen geserveerd, samen ${g.items} drankjes.`,`€${g.tips} aan fooi, omgerekend in punten.`,`${g.wrong} keer een fout drankje, ${g.expired} bestellingen waren te laat.`],EV.score>=700?'Galakroon van het Galabal KringBrugge':null)}
 
 /* ----- 5. Beiaard Cantus ----- */
+// Beiaard Cantus: drie bekende cantusliederen, vereenvoudigd tot een speelbare melodie (in C, duur in achtsten)
+const IOVIVAT=[[67,1],[67,1],[72,2],[72,2],[76,1],[76,1],[79,2],[79,2],[77,1],[76,1],[74,2],[71,2],[72,4],
+ [74,1],[74,1],[74,2],[76,1],[77,1],[79,2],[77,1],[76,1],[74,4],[76,1],[76,1],[76,2],[77,1],[79,1],[81,2],[79,1],[77,1],[76,4],
+ [67,1],[67,1],[72,2],[72,2],[76,1],[76,1],[79,2],[79,2],[77,1],[76,1],[74,2],[71,2],[72,6]];
+const IOVIVAT_CH='CCGCGGCCCGC';
+const WILDROVER=[[72,2],[72,3],[74,1],[72,2],[71,2],[67,2],[76,2],[76,2],[74,2],[72,2],[74,6],
+ [74,2],[74,3],[76,1],[74,2],[72,2],[69,2],[77,2],[77,2],[76,2],[74,2],[72,6],
+ [67,1],[67,1],[72,6],[74,2],[72,2],[71,2],[69,2],[71,2],[72,2],[74,2],[76,2],[77,2],[76,6],
+ [76,2],[77,3],[76,1],[74,2],[72,2],[69,2],[77,2],[76,2],[74,2],[71,2],[72,6]];
+const WILDROVER_CH='CCGGGGCCCCGCFFCCFFGC';
+const LOCHLOMOND=[[67,1],[67,1],[72,3],[72,1],[72,2],[74,2],[76,3],[74,1],[72,2],[76,2],[74,4],[72,1],[69,1],[67,3],[69,1],[72,2],[76,2],[74,6],
+ [67,1],[67,1],[72,3],[72,1],[72,2],[74,2],[76,3],[74,1],[72,2],[76,2],[79,4],[76,1],[79,1],[81,3],[79,1],[76,2],[74,2],[72,3],[69,1],[67,2],[69,2],[72,8]];
+const LOCHLOMOND_CH='CCFGCCFGFCGC';
 function startBeiaard(){Object.assign(G,{id:'beiaard',song:0,sub:'song',wob:0,tot:{p:0,ok:0,miss:0,pen:0,best:0},af:null,afWins:0,perfectLast:false});beiaardSong()}
-function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:SONG,chords:CHORDS,bpm:100,meter:8,lead:1,nsil:1,speed:1,title:'Lied 1: het lied van de Eiermarkt'},{song:SONG2,chords:SONG2_CH,bpm:116,meter:8,lead:1,nsil:2,speed:1.15,title:'Lied 2: het lied van het Belfort'},{song:SONG,chords:CHORDS,bpm:132,meter:8,lead:1,nsil:2,speed:1.3,bells:true,title:'Lied 3: met de beiaard'}][i]);g.sub='song'}
+function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:IOVIVAT,chords:IOVIVAT_CH,bpm:104,meter:8,lead:1,nsil:1,silBars:1,speed:1,title:'Lied 1: Io Vivat'},{song:WILDROVER,chords:WILDROVER_CH,bpm:132,meter:6,lead:1,nsil:1,silBars:1,speed:1.15,title:'Lied 2: The Wild Rover'},{song:LOCHLOMOND,chords:LOCHLOMOND_CH,bpm:112,meter:8,lead:1,nsil:2,silBars:1,speed:1.3,bells:true,title:'Lied 3: Loch Lomond, met de beiaard'}][i]);g.sub='song'}
 function upBeiaard(dt){const g=G;
  if(g.sub==='song'){if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.pen+=r.pen;g.tot.best=Math.max(g.tot.best,r.best);if(g.song===2){g.perfectLast=r.miss===0;endBeiaard();return}g.sub='af';g.af={pos:0,dir:1,zone:0.2+Math.random()*0.6,t:0,done:null,wait:0}}}
  else if(g.sub==='af'){const a=g.af;if(a.done!=null){a.wait+=dt;if(a.wait>1.4){g.song++;beiaardSong()}return}a.t+=dt;a.pos+=a.dir*dt*1.15;if(a.pos>1){a.pos=2-a.pos;a.dir=-1}if(a.pos<0){a.pos=-a.pos;a.dir=1}if(a.t>6)beiaardAF()}}
