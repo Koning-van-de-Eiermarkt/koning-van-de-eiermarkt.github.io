@@ -1205,12 +1205,12 @@ function showPlace(id){
 }
 
 /* ---------- cantus in 't Cachot ---------- */
-// Eigen melodie in C groot: [midi-noot, duur in achtsten]
-const SONG=[[67,1],[72,2],[72,1],[76,2],[72,2],[74,2],[71,2],[67,4],[69,1],[71,1],[72,2],[74,2],[76,2],[74,4],[67,4],
- [67,1],[72,2],[72,1],[76,2],[79,2],[77,2],[74,2],[71,4],[72,2],[76,2],[74,2],[71,2],[72,8],
- [76,1],[76,1],[76,2],[77,1],[77,1],[77,2],[79,1],[79,1],[76,2],[72,4],[74,1],[74,1],[74,2],[76,1],[74,1],[72,2],[71,2],[67,2],[69,2],[71,2],
- [72,1],[76,1],[79,2],[76,1],[72,1],[69,2],[67,2],[72,2],[76,2],[74,2],[72,2],[74,2],[76,2],[74,2],[72,8]];
-const CHORDS='CGCGCGGCCCGGCCGC',BPM=104,CLANES=4;
+// De Vlaamse Leeuw, vereenvoudigd tot een speelbare melodie in C groot: [midi-noot, duur in achtsten]
+const SONG=[[67,2],[72,3],[72,1],[72,2],[74,2],[76,4],[76,2],[76,2],[77,3],[76,1],[74,2],[72,2],[74,6],
+ [67,2],[74,3],[74,1],[74,2],[76,2],[77,4],[77,2],[77,2],[79,3],[77,1],[76,2],[74,2],[76,6],
+ [76,2],[79,3],[79,1],[79,2],[77,2],[76,4],[74,2],[72,2],[81,3],[79,1],[77,2],[76,2],[74,6],
+ [67,2],[72,3],[74,1],[76,2],[77,2],[79,4],[77,2],[74,2],[76,3],[74,1],[71,2],[74,2],[72,6]];
+const CHORDS='CCGGGGCCCFGCCFGC',BPM=104,CLANES=4;
 const laneOf=m=>m<=69?0:m<=72?1:m<=74?2:3;
 let AC=null,MG=null;
 function ac(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A){AC=new A();MG=AC.createGain();MG.gain.value=0.8;MG.connect(AC.destination)}}if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
@@ -1220,7 +1220,7 @@ function clk(){return AC?AC.currentTime:performance.now()/1000}
 function showCantusIntro(){
  S.phase='place';
  show(`<p class="kick">Student Village · 't Cachot</p><h2>Cantus in 't Cachot</h2>
- <p>De senior slaat op tafel en het lied begint. Tegels vallen naar beneden in vier rijen. Tik ze precies als ze op de witte lijn staan: elke juiste tegel speelt een noot van het lied.</p>
+ <p>De senior slaat op tafel en de zaal zet De Vlaamse Leeuw in. Tegels vallen naar beneden in vier rijen. Tik ze precies als ze op de witte lijn staan: elke juiste tegel speelt een noot van het lied.</p>
  <div class="disc"><strong>Bediening</strong><span>${TOUCH?'Tik in de rij van de tegel.':'Toetsen D, F, J en K, of de pijltjes, of klik in de rij.'} Zet je geluid aan.</span></div>
  <p class="small">Perfect is 2 bonuspunten, goed is 1, en elke reeks van 10 levert 5 extra op. Hoe zatter, hoe meer de rijen wiebelen.</p>
  <div class="row"><button class="btn" data-act="cgo">Start de cantus</button><button class="btn alt" data-act="back">Terug naar het plein</button></div>`);
