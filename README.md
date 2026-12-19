@@ -7,3 +7,13 @@ Browserspel voor de Brugse studentenclubs: één nacht op de Eiermarkt, van 22u 
 - `supabase/setup.sql`: de databank (tabellen, regels, klassementen). Eén keer uitvoeren in de Supabase SQL Editor.
 
 De website draait op GitHub Pages. De publishable key in `index.html` mag openbaar zijn: de databank laat alleen toe wat de regels in `setup.sql` toestaan.
+
+## Personages
+
+Elke club kiest in het startscherm een personage. Er zijn vier getekende stijlen (lint, studentenpet, sjaal, doopkiel). Eigen tekeningen zet je als PNG met transparante achtergrond in de map `chars/`, en je voegt per tekening één regel toe aan de lijst `CHARS` in `index.html`, bijvoorbeeld:
+
+```js
+{id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'}
+```
+
+`club` is `kb`, `zwo`, `bri`, `aet`, `ado`, `sda`, `melk`, of `null` voor alle clubs.
