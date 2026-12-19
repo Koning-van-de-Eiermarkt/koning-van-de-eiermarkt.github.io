@@ -159,11 +159,13 @@ dialog p{color:var(--soft);margin:8px 0}
 <section class="band help"><div>
   <h2>Zo win je de nacht</h2>
   <div class="hgrid">
+    <div><h3>Rondlopen op de Eiermarkt</h3><p>Je loopt zelf over het plein met de pijltjes, WASD of ZQSD, of je tikt waar je heen wil. Het duel van het uur wacht bij de fontein. In de Ambiorix, The Pick, de frituur en Student Village vind je opdrachten: druk E of tik op het café om binnen te gaan.</p></div>
+    <div><h3>Cantus in 't Cachot</h3><p>In de kelder van Student Village zing je één keer per uur mee met de cantus. Tik de vallende tegels precies op de lijn, met D, F, J en K of met je vinger. Elke juiste tegel speelt een noot, en je verdient bonuspunten. Maar tussen de liederen gaat er een ad fundum rond.</p></div>
     <div><h3>Ad fundum</h3><p>Tik of druk op spatie als het streepje in het blauwe vak staat: dat is een grote slok. In de gele rand neem je een slokje, ernaast mors je en verlies je even tijd. Hoe zatter, hoe sneller en wiebeliger het streepje.</p></div>
     <div><h3>Bakken stapelen</h3><p>Laat de bakken van je club op elkaar vallen en bouw hoger dan je tegenstander. Mik je te ver naast, dan valt de bak. Drie keer naast, of een toren die te scheef staat, en je verliest.</p></div>
     <div><h3>Expert-duels</h3><p>Bij ad fundum en bakken stapelen kies je voor een gewoon duel of een expert-duel. Expert is sneller en het vak is veel smaller, dus je moet perfect timen. Win je het, dan krijg je 100 bonuspunten en een draai aan het rad.</p></div>
     <div><h3>Perfecte timing</h3><p>Tik je precies op de witte lijn in het blauwe vak, of zet je een bak perfect op de vorige, dan krijg je bonuspunten. In een expert-duel tellen die dubbel.</p></div>
-    <div><h3>Bijbaantjes</h3><p>Elk uur kan je één bijbaantje doen voor extra geld: glazen ophalen, flyers uitdelen, wisselgeld teruggeven aan de frituur en meer. Hoe beter je het doet, hoe meer je verdient, en al werkend daalt je zatmeter een beetje.</p></div>
+    <div><h3>Bijbaantjes</h3><p>Elk uur kan je één bijbaantje doen voor extra geld. Elk café heeft zijn eigen werk: vaten naar de kelder in de Ambiorix, glazen ophalen in The Pick, wisselgeld aan de frituur en fietsen rechtzetten aan Student Village. Hoe beter je het doet, hoe meer je verdient, en al werkend daalt je zatmeter een beetje.</p></div>
     <div><h3>Het rad van de Eiermarkt</h3><p>Win je een expert-duel, dan staat het rad soms open, maximaal twee keer per nacht. Je wint bonuspunten, geld, frieten of een omgekochte tapper, maar soms ook gewoon een extra pint.</p></div>
     <div><h3>Het grootste rondje</h3><p>Om beurten bieden op een rondje voor het hele plein. Je betaalt alleen als je wint. Met een sprong van €50 schrik je de tegenstander soms af.</p></div>
     <div><h3>Geld en drank</h3><p>Elk uur komt er geld bij in elke kas, en KringBrugge verdient veruit het snelst. Speel je met een armere club, dan is het moeilijker, maar tellen je punten zwaarder. Omkoperij, frieten en rondjes zijn duur: zelfs KringBrugge kan niet alles betalen en moet kiezen. Met dat geld koop je omkoperij en frieten. Frieten en water halen je zatmeter omlaag, en op 100% laat de portier je niet meer binnen.</p></div>
@@ -366,7 +368,7 @@ const flagH=c=>`<span class="flag">${c.cols.map(k=>`<b style="background:${k}"><
 const opp=()=>C[NIGHT[S.hour].opp];
 let S,G=null,mode='plaza',W=0,H=0,DPR=1,SC=null,T=0,last=0;
 
-function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now(),bonus:0,exWins:0,spins:0,wheels:0,worked:false,freeBribe:false,double:false,expert:false,after:'intro'}}
+function fresh(){const pts={},kas={};CLUBS.forEach(c=>{pts[c.id]=0;kas[c.id]=c.kas});return{hour:0,kas,zat:15,pts,res:[],bribe:null,ob:false,phase:'start',club:ME,t0:Date.now(),bonus:0,exWins:0,spins:0,wheels:0,worked:false,sang:false,place:null,freeBribe:false,double:false,expert:false,after:'intro'}}
 const RANK_BONUS=[0,200,100,50];
 function nightScore(){const t=standings(),rank=t.findIndex(c=>c.id===ME)+1,wins=S.res.filter(r=>r&&r.win).length;return{rank,wins,score:Math.round((wins*100+(S.bonus||0)+(RANK_BONUS[rank]||0)+Math.floor(Math.max(0,S.kas[ME])/5))*me().mult)}}
 
@@ -395,8 +397,9 @@ function best(){try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch
 function showStart(){
  const b=best(),m=me(),locked=!!(ACC.profile);
  show(`<h2>Eén nacht op de Eiermarkt</h2>
- <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein.</p>
+ <p>Je speelt voor ${flagH(m)} <strong>${m.name}</strong>. Van 22u tot 4u daagt elk uur een andere club je uit op het plein. Je loopt zelf rond: het duel wacht bij de fontein, en in de cafés vind je opdrachten.</p>
  ${locked?'':`<label class="pick">Speel voor <select id="clubpick">${CLUBS.map(c=>`<option value="${c.id}" ${c.id===ME?'selected':''}>${c.name} (punten x${c.mult})</option>`).join('')}</select></label>`}
+ <label class="pick">${skinOf(ME).img?`<img src="${skinOf(ME).img}" alt="" width="34" height="56" style="object-fit:contain">`:''}Personage <select id="skinpick">${skinsFor(ME).map(k=>`<option value="${k.id}" ${k.id===skinOf(ME).id?'selected':''}>${k.name}</option>`).join('')}</select></label>
  <ul class="list">
   <li><strong>Geld.</strong> ${m.name} verdient €${m.inc} per uur en begint met €${m.kas}. Daarmee betaal je rondjes, frieten en omkoperij.</li>
   <li><strong>Drank.</strong> Elk ad fundum doet je zatmeter stijgen. Op 100% laat de portier je niet meer binnen.</li>
@@ -406,6 +409,7 @@ function showStart(){
  ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
  <div class="row"><button class="btn" data-act="begin">Start de nacht</button></div>`);
+ const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>{setSkin(sk.value);showStart()});
  const sel=card.querySelector('#clubpick');if(sel)sel.addEventListener('change',()=>{setClub(sel.value);showStart()});
 }
 function showIntro(){
@@ -416,14 +420,13 @@ function showIntro(){
  <div class="disc"><strong>${g.name}</strong><span>${g.how}</span></div>
  ${S.ob?`<p class="warn">${o.name} ${g.theirs}</p>`:''}
  ${S.bribe===n.g?`<p class="ok">Gekocht: ${g.bribe.name}. ${g.bribe.desc}</p>`:''}
- ${blocked?`<p class="warn">De portier laat je niet meer binnen met een zatmeter van 100%. Haal eerst iets aan de frituur.</p>`:S.zat>=75?`<p class="warn">Je zatmeter staat hoog. Dat maakt het duel moeilijker.</p>`:''}
+ ${blocked?`<p class="warn">De portier laat je niet meer binnen met een zatmeter van 100%. Haal eerst iets aan de frituur, naast de Ambiorix.</p>`:S.zat>=75?`<p class="warn">Je zatmeter staat hoog. Dat maakt het duel moeilijker.</p>`:''}
  <div class="row">
   <button class="btn" data-act="go" ${blocked?'disabled':''}>Gewoon duel</button>
   ${n.g!=='bid'?`<button class="btn" data-act="goex" ${blocked?'disabled':''} style="background:#ffd27a">Expert-duel</button>`:''}
-  <button class="btn alt" data-act="work" ${S.worked?'disabled':''}>${S.worked?'Al gewerkt dit uur':'Bijbaantje doen'}</button>
-  <button class="btn alt" data-act="shop">Naar de frituur</button>
   ${S.bribe!==n.g?`<button class="btn alt" data-act="bribe" ${S.kas[ME]<g.bribe.cost?'disabled':''}>${g.bribe.name} · €${g.bribe.cost}</button>`:''}
   ${blocked&&S.kas[ME]<cheap?`<button class="btn alt" data-act="forfeit">Opgeven</button>`:''}
+  <button class="btn alt" data-act="back">Terug naar het plein</button>
  </div>
  ${n.g!=='bid'?`<p class="small"><strong>Expert-duel:</strong> ${n.g==='af'?'een veel smaller vak en een sneller streepje':'smallere marge, snellere bakken en een bak hoger'}. Win je, dan krijg je 100 bonuspunten en soms een draai aan het rad.</p>`:''}
  ${S.double?'<p class="ok">Het rad gaf je dubbele bonus: win je dit duel, dan krijg je 100 extra punten.</p>':''}
@@ -456,26 +459,28 @@ function save(){const{rank,wins,score}=nightScore();try{const b=best();if(!b||sc
 
 /* ---------- flow ---------- */
 function hourStart(){
- const n=NIGHT[S.hour];S.ob=false;S.bribe=null;S.expert=false;S.worked=false;
+ const n=NIGHT[S.hour];S.ob=false;S.bribe=null;S.expert=false;S.worked=false;S.sang=false;
  if(S.freeBribe){S.bribe=n.g;S.freeBribe=false}
  if(n.g!=='bid'&&S.kas[n.opp]>=AI_BRIBE&&Math.random()<0.75){S.kas[n.opp]-=AI_BRIBE;S.ob=true}
 }
 function act(a,i){
  if(a==='login'){openAccount();return}
- if(a==='begin'||a==='again'){if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();S.phase='intro';hourStart();render();showIntro();return}
- if(a==='shop'){S.phase='shop';showShop();return}
- if(a==='back'){S.phase='intro';showIntro();return}
- if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showShop()}return}
- if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();showIntro()}return}
+ if(a==='begin'||a==='again'){if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
+ if(a==='shop'){showPlace('fri');return}
+ if(a==='back'){enterWorld();return}
+ if(a==='eat'){const f=FOOD[+i];if(S.kas[ME]>=f.cost&&S.zat>0){S.kas[ME]-=f.cost;S.zat=Math.max(0,S.zat-f.z);render();showPlace('fri')}return}
+ if(a==='bribe'){const n=NIGHT[S.hour],g=GAMES[n.g];if(S.kas[ME]>=g.bribe.cost){S.kas[ME]-=g.bribe.cost;S.bribe=n.g;render();if(S.phase==='place')showPlace(S.place);else showIntro()}return}
  if(a==='go'||a==='goex'){if(S.zat>=100)return;S.expert=a==='goex'&&NIGHT[S.hour].g!=='bid';S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else startBid();return}
  if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
- if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();S.phase='intro';showIntro()}return}
+ if(a==='next'){S.hour++;if(S.hour>=6){S.hour=6;S.phase='end';save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
  if(a==='wheel'){S.after='next';S.phase='wheel';showWheel('Je won een expert-duel. Draai aan het rad!');return}
  if(a==='spin'){spinWheel();return}
- if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else{S.phase='intro';showIntro()}return}
- if(a==='work'){if(!S.worked)startJob();return}
+ if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else enterWorld();return}
+ if(a==='work'||a==='job'){if(!S.worked)startJob(i);return}
+ if(a==='cantus'){showCantusIntro();return}
+ if(a==='cgo'){startCantus();return}
  if(a==='jans'){jobAnswer(+i);return}
- if(a==='jdone'){S.phase='intro';showIntro();return}
+ if(a==='jdone'){enterWorld();return}
  if(a==='bid'){myBid(+i);return}
  if(a==='pass'){myPass();return}
 }
@@ -517,8 +522,8 @@ function jobTick(){
  }
  if(j.t<=0)endJob();
 }
-function startJob(){
- const J=JOBS[Math.floor(Math.random()*JOBS.length)];
+function startJob(i){
+ const J=JOBS[i!=null&&JOBS[+i]?+i:Math.floor(Math.random()*JOBS.length)];
  S.worked=true;S.phase='job';
  JOB=Object.assign({},J,{t:J.kind==='cash'?15:12,earned:0,cells:Array(12).fill(null),next:0});
  show(`<p class="kick">Bijbaantje</p><h2>${J.name}</h2><p>${J.how}</p>
@@ -696,7 +701,19 @@ function endStack(win,msg){const g=G;g.win=win;g.msg=msg;g.endT=1.6;S.zat=Math.m
 
 /* ---------- input ---------- */
 function tap(){if(!G)return;if(mode==='af')tapAF();else if(mode==='stack')tapStack()}
-cv.addEventListener('pointerdown',e=>{if(mode==='af'||mode==='stack'){e.preventDefault();tap()}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TOUCH=true;else if(e.pointerType==='mouse')TOUCH=false;
+ if(mode==='af'||mode==='stack'){e.preventDefault();tap();return}
+ const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
+ if(mode==='cantus'&&G&&G.geo){e.preventDefault();const l=Math.floor((px-G.geo.x0)/G.geo.lw);if(l>=0&&l<CLANES)cantusTap(l);return}
+ if(mode==='world'){e.preventDefault();worldTap(px,py)}});
+const KMAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',KeyZ:'u',KeyQ:'l',ArrowDown:'d',KeyS:'d'},CKEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+function typing(e){const t=e.target;return(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))||(typeof dlg!=='undefined'&&dlg.open)}
+addEventListener('keydown',e=>{if(typing(e))return;
+ if(mode==='cantus'&&G&&CKEYS[e.code]!=null){e.preventDefault();if(!e.repeat)cantusTap(CKEYS[e.code]);return}
+ if(mode==='world'&&ov.hidden&&S.phase==='world'){TOUCH=false;const k=KMAP[e.code];if(k){e.preventDefault();KEYS[k]=true;return}
+  if((e.code==='KeyE'||e.key==='Enter')&&P.near&&!e.repeat){e.preventDefault();useSpot(P.near.id)}}});
+addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)KEYS[k]=false});
+addEventListener('blur',()=>{KEYS={}});
 addEventListener('keydown',e=>{if((e.code==='Space'||e.key===' '||e.key==='Enter')&&(mode==='af'||mode==='stack')){e.preventDefault();if(!e.repeat)tap()}});
 function pop(txt,x,y,col){if(G&&G.pops)G.pops.push({txt,x,y,col,a:0})}
 
@@ -896,10 +913,378 @@ function drawStack(){
  drawPops();
 }
 
+/* ---------- personages ---------- */
+const SKINS=[
+ {id:'lint',name:'Clublint',desc:'Het lint van je club over je schouder.'},
+ {id:'pet',name:'Studentenpet',desc:'Lint en een klak in clubkleuren.'},
+ {id:'sjaal',name:'Clubsjaal',desc:'Een gestreepte sjaal voor koude nachten.'},
+ {id:'kiel',name:'Doopkiel',desc:'Een witte kiel vol handtekeningen.'},
+];
+/* Eigen tekeningen per club: zet de PNG in de map chars/ en voeg hier een regel toe.
+   club: 'kb','zwo','bri','aet','ado','sda','melk' of null voor alle clubs.
+   Voorbeeld: {id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'} */
+const CHARS=[
+ {id:'kb-char',name:'Personage van KringBrugge',club:'kb',img:'chars/kb.png'},
+ {id:'zwo-char',name:'Personage van De Zwoane',club:'zwo',img:'chars/zwo.png'},
+ {id:'bri-char',name:'Personage van Brihos',club:'bri',img:'chars/bri.png'},
+ {id:'aet-char',name:'Personage van Aethyra',club:'aet',img:'chars/aet.png'},
+ {id:'ado-char',name:'Personage van Ad Omnes',club:'ado',img:'chars/ado.png'},
+ {id:'sda-char',name:'Personage van SDA',club:'sda',img:'chars/sda.png'},
+ {id:'melk-char',name:'Personage van MELK',club:'melk',img:'chars/melk.png'},
+];
+const IMGS={};
+function charImg(c){if(!c.img)return null;let i=IMGS[c.img];if(!i){i=new Image();i.src=c.img;IMGS[c.img]=i}return i.complete&&i.naturalWidth?i:null}
+CHARS.forEach(charImg);
+function skinsFor(club){return CHARS.filter(c=>!c.club||c.club===club).concat(SKINS)}
+function skinOf(club){const all=skinsFor(club);let id=null;try{id=localStorage.getItem('eiermarkt-skin-'+club)}catch(e){}return all.find(s=>s.id===id)||all[0]}
+function setSkin(id){try{localStorage.setItem('eiermarkt-skin-'+ME,id)}catch(e){}}
+
+function drawChar(x,y,s,club,o){
+ const k=club.cols,dir=o.dir||'down',sw=o.moving?Math.sin(o.walk||0):0,bob=o.moving?Math.abs(Math.cos(o.walk||0))*s*0.03:(RM?0:Math.sin(T*2+(o.ph||0))*s*0.008);
+ cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x,y,s*0.22,s*0.07,0,0,7);cx.fill();
+ const sk=o.skin||SKINS[0],im=sk.img?charImg(sk):null;
+ if(im){const h=s*1.3,w=h*im.naturalWidth/im.naturalHeight;cx.save();cx.translate(x,y-bob);if(dir==='left')cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();return}
+ const coat=sk.id==='kiel'?'#efece2':(o.coat||'#262c45'),tone=o.tone||'#f1c9a5',side=dir==='left'||dir==='right',fl=dir==='left'?-1:1;
+ // benen
+ cx.fillStyle='#1b2036';
+ const lx=side?s*0.05:s*0.1,ly=y-s*0.3;
+ if(side){cx.fillRect(x-lx-s*0.045+sw*s*0.08,ly,s*0.09,s*0.3);cx.fillRect(x+lx-s*0.045-sw*s*0.08,ly,s*0.09,s*0.3)}
+ else{cx.fillRect(x-lx-s*0.045,ly,s*0.09,s*0.3-Math.max(0,sw)*s*0.06);cx.fillRect(x+lx-s*0.045,ly,s*0.09,s*0.3-Math.max(0,-sw)*s*0.06)}
+ const by=y-s*0.66-bob,bw=side?s*0.26:s*0.36,bh=s*0.4;
+ // armen
+ cx.fillStyle=coat;
+ if(!side){cx.fillRect(x-bw/2-s*0.06,by+s*0.05+sw*s*0.03,s*0.07,s*0.27);cx.fillRect(x+bw/2-s*0.01,by+s*0.05-sw*s*0.03,s*0.07,s*0.27)}
+ // lijf
+ rr(cx,x-bw/2,by,bw,bh,s*0.08);cx.fill();
+ cx.save();rr(cx,x-bw/2,by,bw,bh,s*0.08);cx.clip();
+ if(sk.id==='kiel'){cx.lineWidth=1.2;for(let i=0;i<7;i++){cx.strokeStyle=k[i%k.length]==='#ffffff'?'#555':k[i%k.length];const hx=x-bw/2+((i*37)%10)/10*bw,hy=by+((i*53)%10)/10*bh;cx.beginPath();cx.moveTo(hx,hy);cx.quadraticCurveTo(hx+s*0.04,hy-s*0.03,hx+s*0.08,hy+s*0.01);cx.stroke()}}
+ {const lw=s*0.045,m=dir==='up'?-1:1;k.forEach((col,i)=>{const of=(i-(k.length-1)/2)*lw;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.moveTo(x-m*bw*0.55+of,by);cx.lineTo(x+m*bw*0.55+of,by+bh);cx.stroke()})}
+ cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(x-bw/2,by,s*0.05,bh);
+ cx.restore();
+ if(side){cx.fillStyle=coat;cx.fillRect(x-s*0.035-sw*s*0.06*fl,by+s*0.06,s*0.07,s*0.26)}
+ // hoofd
+ const hy=by-s*0.13,hr=s*0.17;
+ if(sk.id==='sjaal'){k.forEach((col,i)=>{cx.fillStyle=col;cx.fillRect(x-s*0.15,by-s*0.03+i*s*0.03,s*0.3,s*0.03)});if(dir!=='up'){cx.fillStyle=k[0];cx.fillRect(x+s*0.05,by,s*0.06,s*0.16);cx.fillStyle=k[k.length-1];cx.fillRect(x+s*0.05,by+s*0.13,s*0.06,s*0.03)}}
+ cx.fillStyle=tone;cx.beginPath();cx.arc(x,hy,hr,0,7);cx.fill();
+ cx.fillStyle=o.hair||'#3b2414';cx.beginPath();
+ if(dir==='up')cx.arc(x,hy,hr*1.02,0,7);else{cx.arc(x,hy-hr*0.15,hr*1.02,Math.PI*1.05,Math.PI*1.95);}
+ cx.fill();
+ if(dir!=='up'){cx.fillStyle='#14111c';if(side){cx.beginPath();cx.arc(x+fl*hr*0.45,hy+hr*0.05,s*0.022,0,7);cx.fill()}else{cx.beginPath();cx.arc(x-hr*0.38,hy+hr*0.05,s*0.022,0,7);cx.arc(x+hr*0.38,hy+hr*0.05,s*0.022,0,7);cx.fill();cx.fillStyle='rgba(220,90,90,.35)';cx.fillRect(x-hr*0.65,hy+hr*0.3,hr*0.25,hr*0.12);cx.fillRect(x+hr*0.4,hy+hr*0.3,hr*0.25,hr*0.12)}}
+ if(sk.id==='pet'){const ty=hy-hr*0.62;cx.fillStyle=k[0];cx.beginPath();cx.ellipse(x,ty,hr*1.12,hr*0.42,0,0,7);cx.fill();cx.fillStyle=k[1]||k[0];cx.fillRect(x-hr*0.95,ty,hr*1.9,hr*0.26);cx.fillStyle=k[k.length-1];cx.fillRect(x-hr*0.95,ty+hr*0.08,hr*1.9,hr*0.09);
+  if(dir!=='up'){cx.fillStyle='#14111c';cx.beginPath();if(side)cx.ellipse(x+fl*hr*0.9,ty+hr*0.25,hr*0.45,hr*0.14,0,0,7);else cx.ellipse(x,ty+hr*0.3,hr*0.75,hr*0.16,0,0,Math.PI);cx.fill()}}
+}
+
+/* ---------- de wereld ---------- */
+const WW=1800,WH=1020,TOP=300,BOT=900;
+const PLACES=[
+ {id:'amb',name:'Ambiorix',x:80,w:340,h:250,wall:'#6b2f36',sign:'AMBIORIX',clubs:['kb','sda'],step:true},
+ {id:'fri',name:'De frituur',x:520,w:220,h:180,wall:'#2b5c8c',sign:'FRITUUR'},
+ {id:'pick',name:'The Pick',x:840,w:400,h:260,wall:'#4c2530',sign:'THE PICK',clubs:['zwo','aet','bri','ado','melk'],step:true},
+ {id:'sv',name:'Student Village',x:1430,w:330,h:270,wall:'#3a4a62',sign:'STUDENT VILLAGE',modern:true},
+];
+PLACES.forEach(p=>{p.dx=p.x+p.w/2;p.y=TOP-p.h});
+const FOUNT={x:760,y:590,rx:105,ry:62},OPPP={x:930,y:730},SPAWN={x:560,y:560};
+const TREES=[[60,460],[60,660],[60,850],[1740,460],[1740,660],[1740,850],[1330,860],[460,865]];
+const LAMPS=[[470,360],[790,360],[1300,360],[260,760],[1250,760],[620,870],[1060,870]];
+const PLACE_INFO={
+ amb:{txt:'Het café van KringBrugge en SDA. Hier koop je de tapper om, of help je in de kelder.',jobs:[1,5],bribe:true},
+ pick:{txt:'Het café van De Zwoane, Aethyra, Brihos, Ad Omnes en MELK. Altijd druk, altijd lege glazen.',jobs:[0,2],bribe:true},
+ fri:{txt:'Frieten en water halen je zatmeter omlaag. De uitbater zoekt ook altijd hulp aan de kassa.',jobs:[4],food:true},
+ sv:{txt:"In de kelder van Student Village ligt 't Cachot, de cantuszaal. Zing mee op de maat voor bonuspunten.",jobs:[3],cantus:true},
+};
+const wbg=document.createElement('canvas'),wx=wbg.getContext('2d');
+let WK=1,WRS=1,P={x:SPAWN.x,y:SPAWN.y,dir:'up',walk:0,moving:false,target:null,way:null,near:null,stuck:0,moved:0},CAM={x:0,y:0},NPCS=[],KEYS={},WT=0;
+
+function wBlocked(x,y){
+ if(y<TOP+14||y>BOT-6||x<26||x>WW-26)return true;
+ const fx=(x-FOUNT.x)/(FOUNT.rx+14),fy=(y-FOUNT.y)/(FOUNT.ry+12);if(fx*fx+fy*fy<1)return true;
+ for(const[tx,ty]of TREES)if(Math.hypot(x-tx,y-ty)<22)return true;
+ for(const[lx,ly]of LAMPS)if(Math.hypot(x-lx,y-ly)<10)return true;
+ return false;
+}
+function buildWorld(){
+ if(!W||!H)return;
+ WK=Math.max(Math.min(1.1,Math.max(0.5,W/1150)),W/WW,H/WH);
+ WRS=Math.min(WK*DPR,4096/WW,4096/WH);
+ wbg.width=Math.round(WW*WRS);wbg.height=Math.round(WH*WRS);
+ const g=wx,r=rng(7);g.setTransform(WRS,0,0,WRS,0,0);
+ // lucht
+ let gr=g.createLinearGradient(0,0,0,TOP);gr.addColorStop(0,'#050f2e');gr.addColorStop(1,'#1d3d82');g.fillStyle=gr;g.fillRect(0,0,WW,TOP);
+ g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<90;i++){const s=0.8+r()*1.4;g.fillRect(r()*WW,r()*TOP*0.5,s,s)}
+ // rijhuizen achteraan
+ const bricks=['#5b2a33','#4c2530','#663238','#552b3d','#432434'];
+ let x=-10;
+ while(x<WW){const w=90+r()*70,h=150+r()*90;const f={x,w,step:r()<0.7};wHouse(g,f,h,bricks[Math.floor(r()*5)],r);x+=w}
+ // straat naar Student Village
+ g.fillStyle='#1a2140';g.fillRect(1270,120,140,TOP-120);g.fillStyle='rgba(255,255,255,.25)';for(let yy=130;yy<TOP;yy+=34)g.fillRect(1337,yy,6,18);
+ // cafés
+ for(const p of PLACES)wPlace(g,p,r);
+ // straatnaambord
+ g.fillStyle='#e9eef7';g.fillRect(1282,236,116,30);g.fillStyle='#16306b';g.font='700 13px Rubik, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Student Village →',1340,251);
+ // plein
+ gr=g.createLinearGradient(0,TOP,0,BOT);gr.addColorStop(0,'#2d3b6c');gr.addColorStop(1,'#1a2550');g.fillStyle=gr;g.fillRect(0,TOP,WW,BOT-TOP);
+ const st=['rgba(255,255,255,.035)','rgba(0,0,0,.09)','rgba(255,255,255,.06)','rgba(0,0,0,.04)'];
+ for(let yy=TOP,row=0;yy<BOT;yy+=15,row++)for(let xx=-(row%2)*14;xx<WW;xx+=28){g.fillStyle=st[Math.floor(r()*4)];g.fillRect(xx+1,yy+1,26,13)}
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,TOP,WW,6);
+ // licht uit de cafés
+ for(const p of PLACES){const rg=g.createRadialGradient(p.dx,TOP,0,p.dx,TOP,p.w*0.9);rg.addColorStop(0,'rgba(255,200,110,.3)');rg.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=rg;g.fillRect(p.dx-p.w,TOP,p.w*2,p.w)}
+ for(const[lx,ly]of LAMPS){const rg=g.createRadialGradient(lx,ly,0,lx,ly,120);rg.addColorStop(0,'rgba(255,215,140,.22)');rg.addColorStop(1,'rgba(255,215,140,0)');g.fillStyle=rg;g.fillRect(lx-120,ly-120,240,240)}
+ // ring rond de fontein
+ g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=10;g.beginPath();g.ellipse(FOUNT.x,FOUNT.y+8,FOUNT.rx+70,FOUNT.ry+48,0,0,7);g.stroke();
+ // terrassen
+ for(const p of PLACES)if(p.clubs){for(let i=0;i<(p.w>360?4:3);i++){const tx=p.x+40+i*(p.w-80)/((p.w>360?4:3)-1),ty=TOP+58;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(tx+3,ty+10,20,7,0,0,7);g.fill();g.fillStyle='#6b4a2a';g.fillRect(tx-2,ty-6,4,16);g.fillStyle='#8a6238';g.beginPath();g.ellipse(tx,ty-6,18,7,0,0,7);g.fill();g.fillStyle='#f2b134';g.fillRect(tx-6,ty-16,5,8);g.fillRect(tx+3,ty-15,5,8);g.fillStyle='#3a2a1a';g.fillRect(tx-28,ty-2,9,12);g.fillRect(tx+19,ty-2,9,12)}}
+ // fietsenrek
+ g.fillStyle='#8a90a8';g.fillRect(150,850,220,5);for(let i=0;i<6;i++){const bx0=160+i*36;g.strokeStyle=['#c8102e','#1f8a4c','#f5c518','#8fd0f2','#f4a6c6','#ddd'][i];g.lineWidth=3;g.beginPath();g.arc(bx0,865,11,0,7);g.arc(bx0+24,865,11,0,7);g.stroke();g.beginPath();g.moveTo(bx0,865);g.lineTo(bx0+10,848);g.lineTo(bx0+24,865);g.stroke()}
+ // fontein
+ const{x:fx,y:fy,rx,ry}=FOUNT;
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(fx+10,fy+26,rx*1.08,ry*1.1,0,0,7);g.fill();
+ g.fillStyle='#5f5c78';g.fillRect(fx-rx,fy,rx*2,26);g.beginPath();g.ellipse(fx,fy+26,rx,ry,0,0,Math.PI);g.fill();
+ g.fillStyle='#a9a6c2';g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.fill();
+ const wg=g.createLinearGradient(0,fy-ry,0,fy+ry);wg.addColorStop(0,'#3a6fc0');wg.addColorStop(1,'#1d3f7d');g.fillStyle=wg;g.beginPath();g.ellipse(fx,fy,rx*0.86,ry*0.78,0,0,7);g.fill();
+ g.fillStyle='#8b88a6';g.fillRect(fx-9,fy-80,18,80);g.fillStyle='#6d6a88';g.fillRect(fx+1,fy-80,8,80);
+ g.fillStyle='#a9a6c2';g.fillRect(fx-28,fy-88,56,10);g.beginPath();g.arc(fx,fy-98,12,0,7);g.fill();
+ // daken vooraan
+ g.fillStyle='#120c1c';g.fillRect(0,BOT,WW,WH-BOT);
+ for(let xx=-20,i=0;xx<WW;i++){const w=120+r()*80,col=['#6a2b22','#5b2620','#743326'][i%3];g.fillStyle=col;g.fillRect(xx,BOT+8,w-6,WH-BOT);g.fillStyle='rgba(0,0,0,.25)';for(let yy=BOT+18;yy<WH;yy+=12)g.fillRect(xx,yy,w-6,2);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(xx,BOT+8,w-6,5);if(r()<0.6){g.fillStyle='#3a2020';g.fillRect(xx+w*0.6,BOT+20,16,26)}xx+=w}
+}
+function wHouse(g,f,h,col,r){
+ const top=TOP-h,{x,w}=f;g.fillStyle=col;g.beginPath();g.moveTo(x,TOP);g.lineTo(x,top);
+ if(f.step){const s=4,dx=w/(2*s+2),dy=w*0.4/(s+1);let px=x,py=top;for(let i=0;i<s;i++){py-=dy;g.lineTo(px,py);px+=dx;g.lineTo(px,py)}py-=dy;g.lineTo(px,py);const rx=x+w-(px-x);g.lineTo(rx,py);let qx=rx,qy=py;for(let i=0;i<s;i++){qy+=dy;g.lineTo(qx,qy);qx+=dx;g.lineTo(qx,qy)}g.lineTo(x+w,top)}else g.lineTo(x+w,top);
+ g.lineTo(x+w,TOP);g.closePath();g.fill();g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+w*0.93,top,w*0.07,h);
+ const cols=w>130?3:2;for(let ri=0;ri<4;ri++)for(let ci=0;ci<cols;ci++){const wy=top+14+ri*46;if(wy+28>TOP-60)continue;g.fillStyle=r()<0.45?'#ffcf7a':'#1a1430';g.fillRect(x+w*(ci+0.5)/cols-10,wy,20,28);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+w*(ci+0.5)/cols-1,wy,2,28)}
+ g.fillStyle='#1d1528';g.fillRect(x+w*0.15,TOP-56,w*0.45,48);g.fillStyle='#2a1a1a';g.fillRect(x+w*0.68,TOP-58,w*0.18,58);
+}
+function wPlace(g,p,r){
+ const{x,w,h}=p,top=TOP-h;
+ if(p.modern){
+  g.fillStyle=p.wall;g.fillRect(x,top,w,h);g.fillStyle='#2b3850';g.fillRect(x,top,w,12);
+  for(let ri=0;ri<4;ri++)for(let ci=0;ci<6;ci++){g.fillStyle=r()<0.55?'#ffd88a':'#1a2238';g.fillRect(x+16+ci*(w-32)/6,top+24+ri*40,(w-32)/6-10,26)}
+  g.fillStyle='#14102a';g.fillRect(x+30,TOP-104,w-60,26);g.fillStyle='#b9e7a5';g.font='700 18px Rubik, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(p.sign,p.dx,TOP-91);
+  // 't Cachot: kelderdeur met boog
+  g.fillStyle='#5b5566';g.beginPath();g.moveTo(p.dx-40,TOP);g.lineTo(p.dx-40,TOP-44);g.arc(p.dx,TOP-44,40,Math.PI,0);g.lineTo(p.dx+40,TOP);g.fill();
+  g.fillStyle='#2a1a12';g.beginPath();g.moveTo(p.dx-30,TOP);g.lineTo(p.dx-30,TOP-44);g.arc(p.dx,TOP-44,30,Math.PI,0);g.lineTo(p.dx+30,TOP);g.fill();
+  g.fillStyle='#ffcf7a';g.font='700 12px Rubik, system-ui, sans-serif';g.fillText("'t CACHOT",p.dx,TOP-60);
+  for(const s of[-1,1]){g.fillStyle='#ffcf7a';g.beginPath();g.arc(p.dx+s*54,TOP-50,5,0,7);g.fill();const rg=g.createRadialGradient(p.dx+s*54,TOP-50,0,p.dx+s*54,TOP-50,30);rg.addColorStop(0,'rgba(255,200,110,.45)');rg.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=rg;g.fillRect(p.dx+s*54-30,TOP-80,60,60)}
+  return;
+ }
+ wHouse(g,{x,w,step:p.step},h,p.wall,r);
+ // gelijkvloers
+ g.fillStyle=p.wall;g.fillRect(x,TOP-92,w,92);
+ g.fillStyle='#14102a';g.fillRect(x+w*0.08,TOP-112,w*0.84,24);
+ g.fillStyle=p.id==='fri'?'#ffd27a':'#fff';g.font=`700 ${p.id==='fri'?17:19}px Rubik, system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.sign,p.dx,TOP-100);
+ const wg=g.createLinearGradient(0,TOP-84,0,TOP);wg.addColorStop(0,'#ffd88a');wg.addColorStop(1,'#f2a65a');
+ g.fillStyle=wg;g.fillRect(x+w*0.07,TOP-80,w*0.3,70);g.fillRect(x+w*0.63,TOP-80,w*0.3,70);
+ g.fillStyle='rgba(70,30,20,.55)';for(const ox of[0.12,0.22,0.68,0.8]){const sx=x+w*ox;g.beginPath();g.arc(sx,TOP-52,8,0,7);g.fill();g.fillRect(sx-8,TOP-44,16,34)}
+ g.fillStyle='#2a1a1a';g.fillRect(p.dx-26,TOP-78,52,78);g.fillStyle='#ffcf7a';g.fillRect(p.dx-20,TOP-70,40,22);g.fillStyle='#c9a24a';g.fillRect(p.dx+14,TOP-38,4,8);
+ if(p.id==='fri'){g.fillStyle='#f2b134';g.beginPath();g.moveTo(p.dx-14,TOP-150);g.lineTo(p.dx+14,TOP-150);g.lineTo(p.dx+8,TOP-124);g.lineTo(p.dx-8,TOP-124);g.fill();g.fillStyle='#ffe27a';for(let i=0;i<5;i++)g.fillRect(p.dx-12+i*5,TOP-166+(i%2)*4,4,18);g.fillStyle='#c8102e';g.fillRect(p.dx-14,TOP-150,28,8)}
+ if(p.clubs){const n=p.clubs.length,bw=Math.min(34,w*0.7/n),gap=(w-n*bw)/(n+1);p.clubs.forEach((id,j)=>{const cols=C[id].cols,bx0=x+gap+(gap+bw)*j,by0=top+38;g.fillStyle='#1a1424';g.fillRect(bx0-4,by0-3,bw+8,4);cols.forEach((col,i)=>{g.fillStyle=col;g.fillRect(bx0,by0+i*62/cols.length,bw,62/cols.length+0.5)});g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.strokeRect(bx0,by0,bw,62)})}
+}
+
+function worldNPCs(){
+ const rr0=rng(Date.now()%100000+3),coats=['#262c45','#2f2a3c','#1f3350','#3a3142'],tones=['#f1c9a5','#e0ac85','#c98e66','#8d5a3b'],hairs=['#3b2414','#1a1410','#7a4a22','#d9b36a'];
+ NPCS=[];
+ for(const p of PLACES){if(!p.clubs)continue;for(const id of p.clubs){const n=id==='kb'?4:id==='sda'?3:2;for(let i=0;i<n;i++){const hx=p.x+30+rr0()*(p.w-60),hy=TOP+90+rr0()*120;NPCS.push({c:id,x:hx,y:hy,hx,hy,tx:hx,ty:hy,dir:'down',walk:0,moving:false,wait:rr0()*3,ph:rr0()*6,skin:SKINS[Math.floor(rr0()*SKINS.length)],coat:coats[Math.floor(rr0()*4)],tone:tones[Math.floor(rr0()*4)],hair:hairs[Math.floor(rr0()*4)]})}}}
+ for(let i=0;i<5;i++){const hx=1360+rr0()*360,hy=TOP+60+rr0()*140;NPCS.push({c:CLUBS[Math.floor(rr0()*7)].id,x:hx,y:hy,hx,hy,tx:hx,ty:hy,dir:'down',walk:0,moving:false,wait:rr0()*3,ph:rr0()*6,skin:SKINS[Math.floor(rr0()*4)],coat:coats[Math.floor(rr0()*4)],tone:tones[Math.floor(rr0()*4)],hair:hairs[Math.floor(rr0()*4)]})}
+}
+function enterWorld(reset){
+ if(reset||!NPCS.length){P=Object.assign(P,{x:SPAWN.x,y:SPAWN.y,dir:'up',target:null,way:null,near:null});worldNPCs();WT=0}
+ P.target=null;P.way=null;KEYS={};
+ S.phase='world';S.place=null;mode='world';G=null;hide();render();
+ const ft=document.activeElement;if(ft&&ft.blur&&ov.contains(ft))ft.blur();
+}
+function interactables(){const out=PLACES.map(p=>({id:p.id,name:p.name,x:p.dx,y:TOP+30,r:80}));if(S.phase==='world'&&S.hour<6)out.push({id:'duel',name:'Duel met '+opp().name,x:OPPP.x,y:OPPP.y,r:90});return out}
+function goTo(id){const t=interactables().find(q=>q.id===id);if(!t)return;const ty=id==='duel'?t.y+40:TOP+44;if(Math.hypot(P.x-t.x,P.y-t.y)<t.r){useSpot(id);return}setTarget(t.x,ty,id)}
+function setTarget(x,y,enter){
+ P.target={x,y,enter};P.way=null;P.stuck=0;
+ // om de fontein heen
+ let hit=false;for(let i=1;i<20;i++){const qx=P.x+(x-P.x)*i/20,qy=P.y+(y-P.y)*i/20,a=(qx-FOUNT.x)/(FOUNT.rx+30),b=(qy-FOUNT.y)/(FOUNT.ry+28);if(a*a+b*b<1){hit=true;break}}
+ if(hit){const ws=[{x:FOUNT.x-FOUNT.rx-60,y:FOUNT.y},{x:FOUNT.x+FOUNT.rx+60,y:FOUNT.y},{x:FOUNT.x,y:FOUNT.y+FOUNT.ry+60},{x:FOUNT.x,y:FOUNT.y-FOUNT.ry-50}];let best=null,bd=1e9;for(const w of ws){const d=Math.hypot(w.x-P.x,w.y-P.y)+Math.hypot(x-w.x,y-w.y);if(d<bd){bd=d;best=w}}P.way=best}
+}
+function useSpot(id){
+ P.target=null;P.way=null;KEYS={};
+ if(id==='duel'){S.phase='intro';showIntro();return}
+ showPlace(id);
+}
+function moveEnt(e,dx,dy){let m=0;if(dx&&!wBlocked(e.x+dx,e.y)){e.x+=dx;m+=Math.abs(dx)}if(dy&&!wBlocked(e.x,e.y+dy)){e.y+=dy;m+=Math.abs(dy)}return m}
+function faceDir(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
+function upWorld(dt){
+ WT+=dt;
+ const active=ov.hidden&&S.phase==='world';
+ let vx=0,vy=0;
+ if(active){
+  if(KEYS.l)vx-=1;if(KEYS.r)vx+=1;if(KEYS.u)vy-=1;if(KEYS.d)vy+=1;
+  if(vx||vy){P.target=null;P.way=null}
+  else if(P.target){const t=P.way||P.target,dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
+   if(d<10){if(P.way)P.way=null;else{const en=P.target.enter;P.target=null;if(en){useSpot(en);return}}}
+   else{vx=dx/d;vy=dy/d}}
+ }
+ const sp=250*(1-0.25*Math.max(0,S.zat-50)/50);
+ P.moving=!!(vx||vy);
+ if(P.moving){
+  const l=Math.hypot(vx,vy);vx/=l;vy/=l;
+  if(S.zat>30&&!RM){const a=Math.sin(WT*2.4)*0.7*(S.zat-30)/70,c=Math.cos(a),s=Math.sin(a);[vx,vy]=[vx*c-vy*s,vx*s+vy*c]}
+  P.dir=faceDir(vx,vy);P.walk+=dt*11;
+  const m=moveEnt(P,vx*sp*dt,vy*sp*dt);
+  if(P.target){P.stuck=m<sp*dt*0.2?P.stuck+dt:0;if(P.stuck>0.5){const en=P.target.enter,t=interactables().find(q=>q.id===en);P.target=null;P.way=null;if(t&&Math.hypot(P.x-t.x,P.y-t.y)<t.r*1.6)useSpot(en)}}
+ }
+ P.near=null;if(active){let bd=1e9;for(const t of interactables()){const d=Math.hypot(P.x-t.x,P.y-t.y);if(d<t.r&&d<bd){bd=d;P.near=t}}}
+ for(const n of NPCS){
+  if(n.moving){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d<3){n.moving=false;n.wait=2+Math.random()*4;n.dir='down'}else{n.x+=dx/d*45*dt;n.y+=dy/d*45*dt;n.walk+=dt*8;n.dir=faceDir(dx,dy)}}
+  else{n.wait-=dt;if(n.wait<=0){n.tx=Math.max(40,Math.min(WW-40,n.hx+(Math.random()-0.5)*120));n.ty=Math.max(TOP+40,Math.min(TOP+260,n.hy+(Math.random()-0.5)*80));n.moving=true}}
+ }
+ const vw=W/WK,vh=H/WK,tx=vw>=WW?(WW-vw)/2:Math.max(0,Math.min(WW-vw,P.x-vw/2)),ty=vh>=WH?(WH-vh)/2:Math.max(0,Math.min(WH-vh,P.y-vh*0.55));
+ const k=Math.min(1,dt*6);CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k;
+}
+function snapCam(){const vw=W/WK,vh=H/WK;CAM.x=vw>=WW?(WW-vw)/2:Math.max(0,Math.min(WW-vw,P.x-vw/2));CAM.y=vh>=WH?(WH-vh)/2:Math.max(0,Math.min(WH-vh,P.y-vh*0.55))}
+function tree(x,y){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x+6,y+4,34,10,0,0,7);cx.fill();cx.fillStyle='#4a3020';cx.fillRect(x-6,y-50,12,52);cx.fillStyle='#1f4a33';cx.beginPath();cx.arc(x,y-78,40,0,7);cx.fill();cx.fillStyle='#2a5e40';cx.beginPath();cx.arc(x-12,y-90,24,0,7);cx.arc(x+14,y-84,22,0,7);cx.fill();cx.fillStyle='rgba(255,220,150,.08)';cx.beginPath();cx.arc(x-14,y-96,12,0,7);cx.fill()}
+function lamp(x,y){cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x+3,y+2,10,4,0,0,7);cx.fill();cx.fillStyle='#22263a';cx.fillRect(x-3,y-90,6,92);cx.fillRect(x-10,y-94,20,6);cx.fillStyle='#ffd88a';cx.fillRect(x-8,y-112,16,18);cx.fillStyle='#22263a';cx.fillRect(x-10,y-116,20,5)}
+function drawWorld(){
+ const k=WK,vw=W/k,vh=H/k;
+ cx.save();cx.scale(k,k);cx.translate(-CAM.x,-CAM.y);
+ cx.drawImage(wbg,Math.max(0,CAM.x)*WRS,Math.max(0,CAM.y)*WRS,Math.min(WW,vw)*WRS,Math.min(WH,vh)*WRS,Math.max(0,CAM.x),Math.max(0,CAM.y),Math.min(WW,vw),Math.min(WH,vh));
+ const ents=[];
+ for(const[tx,ty]of TREES)ents.push({y:ty,f:()=>tree(tx,ty)});
+ for(const[lx,ly]of LAMPS)ents.push({y:ly,f:()=>lamp(lx,ly)});
+ for(const n of NPCS)ents.push({y:n.y,f:()=>drawChar(n.x,n.y,68,C[n.c],n)});
+ if(S.phase!=='end'&&S.hour<6){const o=opp();ents.push({y:OPPP.y,f:()=>{
+  const fx=OPPP.x+34,fy=OPPP.y;cx.fillStyle='#ddd';cx.fillRect(fx,fy-120,3,122);const sw=RM?0:Math.sin(T*2)*4;o.cols.forEach((col,i)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(fx+3,fy-120+i*36/o.cols.length);cx.lineTo(fx+50+sw,fy-120+i*36/o.cols.length+sw*0.3);cx.lineTo(fx+50+sw,fy-120+(i+1)*36/o.cols.length+sw*0.3);cx.lineTo(fx+3,fy-120+(i+1)*36/o.cols.length);cx.fill()});
+  drawChar(OPPP.x,OPPP.y,80,o,{dir:'down',skin:CHARS.find(c=>c.club===o.id)||SKINS[1],coat:'#2f2a3c',tone:'#e0ac85',hair:'#1a1410',ph:1});
+  const by=OPPP.y-112+(RM?0:Math.sin(T*3)*3);cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(OPPP.x,by,13,0,7);cx.fill();cx.fillStyle='#071638';cx.font='700 18px Rubik, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',OPPP.x,by+1)}})}
+ const name=ACC.profile&&ACC.profile.username?ACC.profile.username:'Jij';
+ ents.push({y:P.y,f:()=>drawChar(P.x,P.y,74,me(),{dir:P.dir,walk:P.walk,moving:P.moving,skin:skinOf(ME),coat:'#1f3350',tone:'#f1c9a5',hair:'#3b2414'})});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ if(P.target&&!P.target.enter){cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=2;cx.beginPath();cx.ellipse(P.target.x,P.target.y,12,5,0,0,7);cx.stroke()}
+ cx.restore();
+ const sx=x=>(x-CAM.x)*k,sy=y=>(y-CAM.y)*k,fs=Math.max(12,Math.min(15,W*0.032));
+ // namen
+ pill(name,sx(P.x),sy(P.y-96),Math.max(10,fs*0.75));
+ if(S.phase!=='end'&&S.hour<6)pill(opp().name+' · '+GAMES[NIGHT[S.hour].g].name,sx(OPPP.x),sy(OPPP.y-148),Math.max(10,fs*0.8));
+ if(P.near&&ov.hidden){const t=P.near,ty=t.id==='duel'?OPPP.y+40:TOP+70;pill((TOUCH?'Tik hier: ':'E: ')+(t.id==='duel'?'duel starten':t.name+' binnengaan'),sx(t.x),sy(ty),fs);WPROMPT={x:sx(t.x),y:sy(ty),id:t.id}}else WPROMPT=null;
+ // pijl naar het duel
+ if(S.hour<6&&ov.hidden){const ox=sx(OPPP.x),oy=sy(OPPP.y-40);if(ox<0||ox>W||oy<0||oy>H){const cxm=W/2,cym=H/2,a=Math.atan2(oy-cym,ox-cxm),m=34,ex=Math.max(m,Math.min(W-m,cxm+Math.cos(a)*W)),ey=Math.max(m,Math.min(H-m,cym+Math.sin(a)*H));cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ffd27a';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.fill();cx.restore()}}
+ if(ov.hidden){const n=NIGHT[Math.min(S.hour,5)];pill(`${n.t} · ${opp().name} wacht bij de fontein`,W/2,H-22,Math.max(11,fs*0.85));
+  if(WT<9&&S.hour===0)pill(TOUCH?'Tik waar je heen wil, of tik op een café':'Lopen met pijltjes, WASD of ZQSD, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8))}
+}
+let WPROMPT=null,TOUCH=matchMedia('(pointer: coarse)').matches;
+function worldTap(px,py){
+ if(!ov.hidden||S.phase!=='world')return;
+ if(WPROMPT&&Math.abs(px-WPROMPT.x)<110&&Math.abs(py-WPROMPT.y)<22){useSpot(WPROMPT.id);return}
+ const x=px/WK+CAM.x,y=py/WK+CAM.y;
+ if(S.hour<6&&Math.hypot(x-OPPP.x,y-(OPPP.y-40))<60){goTo('duel');return}
+ for(const p of PLACES)if(x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=TOP+30){goTo(p.id);return}
+ setTarget(Math.max(30,Math.min(WW-30,x)),Math.max(TOP+20,Math.min(BOT-10,y)),null);
+}
+
+/* ---------- opdrachten per café ---------- */
+function showPlace(id){
+ const p=PLACES.find(q=>q.id===id),I=PLACE_INFO[id],n=NIGHT[S.hour],g=GAMES[n.g],out=S.zat>=100&&id!=='fri';
+ S.place=id;S.phase='place';
+ const item=(t,d,b)=>`<div class="item"><span><strong>${t}</strong><br><span class="small">${d}</span></span>${b}</div>`;
+ let items='';
+ if(out)items=`<p class="warn">De portier houdt je tegen: met een zatmeter van 100% kom je nergens meer binnen. Ga eerst naar de frituur.</p>`;
+ else{
+  if(I.cantus)items+=item("Cantus in 't Cachot",S.sang?'Je zong dit uur al mee. Volgend uur begint een nieuwe cantus.':'Tik de vallende tegels op de maat van het lied. Elke juiste tegel is een noot. Tot ongeveer 150 bonuspunten, maar de zatmeter stijgt.',`<button class="btn" data-act="cantus" ${S.sang?'disabled':''}>Meezingen</button>`);
+  if(I.food)FOOD.forEach((f,i)=>items+=item(f.name,`zatmeter −${f.z}%`,`<button class="btn alt" data-act="eat" data-i="${i}" ${S.kas[ME]<f.cost||S.zat<=0?'disabled':''}>€${f.cost}</button>`));
+  if(I.bribe)items+=item(g.bribe.name,S.bribe===n.g?`Geregeld voor het duel tegen ${opp().name}.`:`${g.bribe.desc} Voor het duel tegen ${opp().name}.`,S.bribe===n.g?'<span class="ok">Gekocht</span>':`<button class="btn alt" data-act="bribe" ${S.kas[ME]<g.bribe.cost?'disabled':''}>€${g.bribe.cost}</button>`);
+  I.jobs.forEach(j=>items+=item(JOBS[j].name,S.worked?'Je werkte dit uur al. Volgend uur kan het weer.':'Bijbaantje. '+JOBS[j].how,`<button class="btn alt" data-act="job" data-i="${j}" ${S.worked?'disabled':''}>Werken</button>`));
+ }
+ show(`<p class="kick">${n.t} · opdrachten</p><h2>${p.name}</h2><p>${I.txt}</p><p class="small">In kas: €${S.kas[ME]} · zatmeter ${Math.round(S.zat)}%</p><div>${items}</div><div class="row"><button class="btn" data-act="back">Terug naar het plein</button></div>`);
+ const b=card.querySelector('[data-act=back]');if(b)b.focus({preventScroll:true});
+}
+
+/* ---------- cantus in 't Cachot ---------- */
+// Eigen melodie in C groot: [midi-noot, duur in achtsten]
+const SONG=[[67,1],[72,2],[72,1],[76,2],[72,2],[74,2],[71,2],[67,4],[69,1],[71,1],[72,2],[74,2],[76,2],[74,4],[67,4],
+ [67,1],[72,2],[72,1],[76,2],[79,2],[77,2],[74,2],[71,4],[72,2],[76,2],[74,2],[71,2],[72,8],
+ [76,1],[76,1],[76,2],[77,1],[77,1],[77,2],[79,1],[79,1],[76,2],[72,4],[74,1],[74,1],[74,2],[76,1],[74,1],[72,2],[71,2],[67,2],[69,2],[71,2],
+ [72,1],[76,1],[79,2],[76,1],[72,1],[69,2],[67,2],[72,2],[76,2],[74,2],[72,2],[74,2],[76,2],[74,2],[72,8]];
+const CHORDS='CGCGCGGCCCGGCCGC',BPM=104,CLANES=4;
+const laneOf=m=>m<=69?0:m<=72?1:m<=74?2:3;
+let AC=null,MG=null;
+function ac(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A){AC=new A();MG=AC.createGain();MG.gain.value=0.8;MG.connect(AC.destination)}}if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(m,t,dur,vol,type){if(!AC)return;const f=440*Math.pow(2,(m-69)/12),o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+0.05)}
+function piano(m,t){tone(m,t,0.9,0.26,'triangle');tone(m+12,t,0.35,0.06,'sine')}
+function clk(){return AC?AC.currentTime:performance.now()/1000}
+function showCantusIntro(){
+ S.phase='place';
+ show(`<p class="kick">Student Village · 't Cachot</p><h2>Cantus in 't Cachot</h2>
+ <p>De senior slaat op tafel en het lied begint. Tegels vallen naar beneden in vier rijen. Tik ze precies als ze op de witte lijn staan: elke juiste tegel speelt een noot van het lied.</p>
+ <div class="disc"><strong>Bediening</strong><span>${TOUCH?'Tik in de rij van de tegel.':'Toetsen D, F, J en K, of de pijltjes, of klik in de rij.'} Zet je geluid aan.</span></div>
+ <p class="small">Perfect is 2 bonuspunten, goed is 1, en elke reeks van 10 levert 5 extra op. Hoe zatter, hoe meer de rijen wiebelen.</p>
+ <div class="row"><button class="btn" data-act="cgo">Start de cantus</button><button class="btn alt" data-act="back">Terug naar het plein</button></div>`);
+}
+function startCantus(){
+ ac();S.sang=true;S.phase='cantus';hide();
+ const e=60/BPM/2,lead=8*e;let at=0;
+ const notes=SONG.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:laneOf(m),hit:null,ht:0};at+=d;return n});
+ G={k:'cantus',t0:clk()+0.35,e,lead,notes,end:lead+at*e+1.4,beat:0,beats:4+CHORDS.length*4,p:0,ok:0,miss:0,combo:0,best:0,pops:[],flash:[0,0,0,0],bad:[0,0,0,0],geo:null,done:false};
+ mode='cantus';
+}
+function cNow(){return clk()-G.t0}
+function upCantus(dt){
+ const g=G;if(!g||g.done)return;const now=cNow();
+ for(let i=0;i<4;i++){g.flash[i]=Math.max(0,g.flash[i]-dt*4);g.bad[i]=Math.max(0,g.bad[i]-dt*4)}
+ if(AC){while(g.beat<g.beats&&g.beat*2*g.e<now+0.25){const b=g.beat,t=g.t0+b*2*g.e;
+  if(b<4)tone(b===0?84:79,t,0.07,0.1,'square');
+  else{const bar=Math.floor((b-4)/4),bi=(b-4)%4,ch=CHORDS[bar];
+   if(bi%2===0)tone(ch==='C'?48:43,t,0.35,0.22,'triangle');
+   else(ch==='C'?[55,60,64]:[55,59,62]).forEach(m=>tone(m,t,0.18,0.06,'square'))}
+  g.beat++}}
+ for(const n of g.notes)if(!n.hit&&now>n.t+0.17){n.hit='miss';n.ht=now;g.miss++;g.combo=0;g.bad[n.lane]=1}
+ if(now>g.end)endCantus();
+}
+function cantusTap(lane){
+ const g=G;if(!g||g.k!=='cantus'||g.done)return;const now=cNow();if(now<g.lead-0.3)return;
+ let best=null,bd=1;for(const n of g.notes)if(!n.hit&&n.lane===lane){const d=Math.abs(now-n.t);if(d<bd){bd=d;best=n}}
+ const L=g.geo,px=L?L.x0+L.lw*(lane+0.5):W/2,py=L?L.hit-40:H*0.7;
+ if(!best||bd>0.2){g.combo=0;g.bad[lane]=1;if(AC)tone(40,AC.currentTime,0.15,0.18,'sine');pop('Vals!',px,py,'#ff6b81');return}
+ if(bd<=0.075){best.hit='p';g.p++;pop('Perfect',px,py,'#ffd27a')}
+ else if(bd<=0.14){best.hit='ok';g.ok++;pop('Goed',px,py,'#8fd0f2')}
+ else{best.hit='miss';g.miss++;g.combo=0;g.bad[lane]=1;pop(now<best.t?'Te vroeg':'Te laat',px,py,'#ff6b81');return}
+ best.ht=now;g.combo++;g.best=Math.max(g.best,g.combo);g.flash[lane]=1;
+ if(AC)piano(best.m,AC.currentTime);
+}
+function endCantus(){
+ const g=G;g.done=true;const N=g.notes.length,acc=(g.p+0.6*g.ok)/N,bonus=Math.round(g.p*2+g.ok+Math.floor(g.best/10)*5);
+ S.bonus+=bonus;let z=10,straf=acc<0.4;if(straf)z+=10;S.zat=Math.min(100,S.zat+z);
+ G=null;mode='world';S.phase='place';render();
+ show(`<p class="kick">'t Cachot</p><h2>${acc>=0.9?'Zangkoning!':acc>=0.6?'Mooi gezongen':straf?'Vals gezongen':'Cantus gedaan'}</h2>
+ <p>${g.p} perfect, ${g.ok} goed en ${g.miss} gemist van de ${N} noten. Langste reeks: ${g.best}.</p>
+ <p class="ok">+${bonus} bonuspunten.</p>
+ <p class="${straf?'warn':'small'}">${straf?'De senior gaf je een straf-ad-fundum omdat je zo vals zong. Zatmeter +20%.':'Tussen de liederen door ging er een ad fundum rond. Zatmeter +10%.'}</p>
+ <div class="row"><button class="btn" data-act="back">Terug naar het plein</button></div>`);
+}
+function drawCantus(){
+ const g=G,now=cNow(),k=me().cols;
+ let gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1c0f0a');gr.addColorStop(1,'#2e1a10');cx.fillStyle=gr;cx.fillRect(-40,-40,W+80,H+80);
+ // gewelven en kaarsen
+ cx.strokeStyle='rgba(255,220,170,.08)';cx.lineWidth=14;for(let i=0;i<5;i++){const ax=W*(i+0.5)/5;cx.beginPath();cx.arc(ax,H*0.32,W*0.11,Math.PI,0);cx.stroke()}
+ for(const s of[0.06,0.94]){for(let i=0;i<3;i++){const x=W*s,y=H*(0.25+i*0.25),fl=RM?0:Math.sin(T*9+i)*1.5;const rg=cx.createRadialGradient(x,y-12,0,x,y-12,46);rg.addColorStop(0,'rgba(255,190,100,.35)');rg.addColorStop(1,'rgba(255,190,100,0)');cx.fillStyle=rg;cx.fillRect(x-46,y-58,92,92);cx.fillStyle='#efe6cf';cx.fillRect(x-4,y-10,8,22);cx.fillStyle='#ffcf6a';cx.beginPath();cx.ellipse(x,y-16+fl*0.3,3.5,7+fl,0,0,7);cx.fill()}}
+ const LA=Math.min(W*0.8,460),x0=(W-LA)/2,lw=LA/CLANES,hit=H*0.8,pxs=H*0.72/1.5;g.geo={x0,lw,hit};
+ const wob=i=>S.zat>40&&!RM?Math.sin(T*1.8+i*1.3)*lw*0.12*(S.zat-40)/60:0;
+ for(let i=0;i<CLANES;i++){const lx=x0+i*lw+wob(i);cx.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(255,255,255,.08)';cx.fillRect(lx,0,lw,H);
+  if(g.flash[i]){cx.fillStyle=`rgba(143,208,242,${0.35*g.flash[i]})`;cx.fillRect(lx,0,lw,hit)}
+  if(g.bad[i]){cx.fillStyle=`rgba(255,107,129,${0.3*g.bad[i]})`;cx.fillRect(lx,0,lw,hit)}}
+ const dark=k[k.length-1],lite=k[0]==='#ffffff'&&k.length>1?k[1]:k[0];
+ for(const n of g.notes){const yb=hit-(n.t-now)*pxs,h=Math.max(34,Math.min(H*0.35,n.d*pxs*0.85));if(yb-h>H||yb<-10)continue;
+  const lx=x0+n.lane*lw+wob(n.lane)+lw*0.07,tw=lw*0.86;
+  if(n.hit==='p'||n.hit==='ok'){const a=Math.max(0,1-(now-n.ht)*4);if(a<=0)continue;cx.globalAlpha=a;cx.fillStyle=lite;rr(cx,lx,hit-h,tw,h,8);cx.fill();cx.globalAlpha=1;continue}
+  cx.fillStyle=n.hit==='miss'?'#5a1a24':dark;rr(cx,lx,yb-h,tw,h,8);cx.fill();
+  cx.strokeStyle=n.hit==='miss'?'#ff6b81':lite;cx.lineWidth=3;rr(cx,lx,yb-h,tw,h,8);cx.stroke();
+  cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(lx+4,yb-h+4,tw*0.18,h-8)}
+ cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(x0,hit,LA,3);
+ const fs=Math.min(15,W*0.036);
+ if(!TOUCH)['D','F','J','K'].forEach((c,i)=>label(c,x0+lw*(i+0.5)+wob(i),hit+26,fs,'rgba(255,255,255,.7)'));
+ pill(`Perfect ${g.p} · goed ${g.ok} · reeks ${g.combo}`,W/2,H-22,Math.min(14,W*0.034));
+ if(now<g.lead){const b=Math.floor(now/(2*g.e));pill(now<0?"Cantus in 't Cachot":b<4?String(4-b):'Zingen!',W/2,H*0.4,Math.min(30,W*0.065))}
+ else if(now<g.lead+3)pill(TOUCH?'Tik de tegels op de lijn':'Druk D F J K als een tegel op de lijn staat',W/2,34,Math.min(15,W*0.035));
+ drawPops();
+}
+
 /* ---------- loop ---------- */
 function update(dt){
  if(G&&G.pops){for(const p of G.pops)p.a+=dt;G.pops=G.pops.filter(p=>p.a<1)}
- if(mode==='af'&&G)upAF(dt);else if(mode==='stack'&&G)upStack(dt);
+ if(mode==='af'&&G)upAF(dt);else if(mode==='stack'&&G)upStack(dt);else if(mode==='cantus'&&G)upCantus(dt);else if(mode==='world'&&S.phase!=='end')upWorld(dt);
 }
 function draw(){
  cx.setTransform(DPR,0,0,DPR,0,0);
@@ -907,16 +1292,16 @@ function draw(){
  const amp=!RM&&S.zat>30?(S.zat-30)/70*6:0;
  cx.save();
  if(amp){cx.translate(W/2+Math.sin(T*1.3)*amp,H/2+Math.cos(T*1.1)*amp*0.5);cx.rotate(Math.sin(T*0.9)*amp*0.003);cx.scale(1.03,1.03);cx.translate(-W/2,-H/2)}
- if(mode==='af'&&G)drawAF();else if(mode==='stack'&&G)drawStack();else{drawPlaza(0);if(mode==='bid')dim(0.3)}
+ if(mode==='af'&&G)drawAF();else if(mode==='stack'&&G)drawStack();else if(mode==='cantus'&&G)drawCantus();else if(mode==='world')drawWorld();else{drawPlaza(0);if(mode==='bid')dim(0.3)}
  cx.restore();
 }
 function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;T+=dt;if(W&&H&&SC&&S){update(dt);draw()}requestAnimationFrame(loop)}
-function fit(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildScene()}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildScene();buildWorld();if(mode==='world')snapCam()}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 if(document.fonts)document.fonts.ready.then(()=>{if(W)buildScene()});
 
 /* ---------- boot ---------- */
-function route(){({job:showIntro,start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd,wheel:()=>showWheel('')}[S.phase]||showStart)()}
+function route(){({world:enterWorld,place:enterWorld,job:showIntro,start:showStart,intro:showIntro,shop:showShop,result:showResult,end:showEnd,wheel:()=>showWheel('')}[S.phase]||showStart)()}
 function setClub(id){if(!C[id]||id===ME||(S&&S.phase!=='start'&&S.phase!=='end'))return;ME=id;buildNight();S=fresh();try{localStorage.setItem('eiermarkt-club',id)}catch(e){}render();$('inc').innerHTML=incRows();if(SC)buildScene()}
 function start(){
  try{const c=localStorage.getItem('eiermarkt-club');if(C[c]){ME=c;buildNight()}}catch(e){}
