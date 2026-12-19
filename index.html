@@ -934,13 +934,13 @@ const SKINS=[
    club: 'kb','zwo','bri','aet','ado','sda','melk' of null voor alle clubs.
    Voorbeeld: {id:'kb-koning',name:'De Koning',club:'kb',img:'chars/kb-koning.png'} */
 const CHARS=[
- {id:'kb-char',name:'Getekend clubfiguur van KringBrugge',club:'kb',img:'chars/kb.png?v=2'},
- {id:'zwo-char',name:'Getekend clubfiguur van De Zwoane',club:'zwo',img:'chars/zwo.png?v=2'},
- {id:'bri-char',name:'Getekend clubfiguur van Brihos',club:'bri',img:'chars/bri.png?v=2'},
- {id:'aet-char',name:'Getekend clubfiguur van Aethyra',club:'aet',img:'chars/aet.png?v=2'},
- {id:'ado-char',name:'Getekend clubfiguur van Ad Omnes',club:'ado',img:'chars/ado.png?v=2'},
- {id:'sda-char',name:'Getekend clubfiguur van SDA',club:'sda',img:'chars/sda.png?v=2'},
- {id:'melk-char',name:'Getekend clubfiguur van MELK',club:'melk',img:'chars/melk.png?v=2'},
+ {id:'kb-char',name:'Praeses van KringBrugge',club:'kb',img:'chars/kb.png?v=2'},
+ {id:'zwo-char',name:'Praeses van De Zwoane',club:'zwo',img:'chars/zwo.png?v=2'},
+ {id:'bri-char',name:'Praeses van Brihos',club:'bri',img:'chars/bri.png?v=2'},
+ {id:'aet-char',name:'Praeses van Aethyra',club:'aet',img:'chars/aet.png?v=2'},
+ {id:'ado-char',name:'Praeses van Ad Omnes',club:'ado',img:'chars/ado.png?v=2'},
+ {id:'sda-char',name:'Praeses van SDA',club:'sda',img:'chars/sda.png?v=2'},
+ {id:'melk-char',name:'Praeses van MELK',club:'melk',img:'chars/melk.png?v=2'},
 ];
 const IMGS={};
 function charImg(c){if(!c.img)return null;let i=IMGS[c.img];if(!i){i=new Image();i.src=c.img;IMGS[c.img]=i}return i.complete&&i.naturalWidth?i:null}
