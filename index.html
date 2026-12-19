@@ -1301,7 +1301,7 @@ const EVENTS=[
   how:'Studenten lopen langs je stand. Boven hun hoofd zie je wat ze zoeken. Kies het juiste lokmiddel met 1, 2, 3 en 4 of tik op de knop, voor ze voorbij zijn. Kies je fout, dan lopen ze naar een andere club. Hoe langer je bezig bent, hoe sneller en drukker het wordt.'},
  {id:'soccer',night:3,name:'Bruges Street Soccer',place:'Het kooiveldje',
   txt:'Een penaltyreeks tegen een andere club. Om beurten trap je en keep je, acht keer.',
-  how:'Trappen: tik als de pijl de goede kant op wijst, en tik nog eens om de kracht te kiezen. Niet te zacht, niet over. Keepen: kies links, midden of rechts (pijltjes of tikken) voor de bal vertrekt. Let op de voet van de schutter.'},
+  how:'Trappen: tik als de pijl naar een hoek wijst, en tik nog eens als het witte streepje in het groene stuk van de krachtbalk staat (grijs is te zacht, rood gaat over). Keepen: kies links, midden of rechts met de pijltjes ← ↓ →, of tik op dat deel van het doel, voor de bal vertrekt. Let op de voet van de schutter.'},
  {id:'galazwo',night:4,name:'Galabal De Zwoane',place:'De balzaal',
   txt:'De Zwoane geeft het galabal van het eerste semester. Kies je outfit en dans drie walsen.',
   how:'Pijlen vallen naar beneden op de maat van de wals. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
@@ -1415,8 +1415,9 @@ function startSoccer(){
 }
 const zoneOf=a=>a<-0.33?0:a>0.33?2:1,ZN=['links','midden','rechts'];
 function upSoccer(dt){
- const g=G;g.t+=dt;g.pt+=dt;g.msgT=Math.max(0,g.msgT-dt);
- if(g.wait>0){g.wait-=dt;return}
+ const g=G;g.t+=dt;g.msgT=Math.max(0,g.msgT-dt);
+ if(g.wait>0){g.wait-=dt;g.pt=0;return}
+ g.pt+=dt;
  if(g.role==='shoot'){
   if(g.ph==='aim')g.aim=Math.sin(g.pt*2.6);
   else if(g.ph==='pow'){g.pow=Math.abs(((g.pt*1.3)%2)-1);g.pow=1-g.pow}
@@ -1466,12 +1467,15 @@ function drawSoccer(){
  if(g.ball){const tz=g.ball.z,tx=gx+(tz-1)*gw*0.34,ty=gy+gh*0.45,p=g.ball.p,over=g.role==='shoot'&&g.pow>0.92;bx=bx0+(tx-bx0)*p;by=by0+((over?gy-gh*0.6:ty)-by0)*p-Math.sin(p*Math.PI)*H*0.08;br*=1-0.45*p}
  if(g.ph!=='done'){cx.fillStyle='#fff';cx.beginPath();cx.arc(bx,by,br,0,7);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(bx,by,br*0.35,0,7);cx.fill()}
  if(g.role==='shoot'&&(g.ph==='aim'||g.ph==='pow')&&g.wait<=0){const a=(g.ph==='aim'?g.aim:g.lock)*0.75;cx.save();cx.translate(bx0,by0);cx.rotate(a);cx.fillStyle=g.ph==='aim'?'#ffd27a':'rgba(255,210,122,.5)';cx.fillRect(-4,-H*0.2,8,H*0.17);cx.beginPath();cx.moveTo(-14,-H*0.2);cx.lineTo(14,-H*0.2);cx.lineTo(0,-H*0.25);cx.fill();cx.restore();
-  if(g.ph==='pow'){const pw=Math.min(W*0.5,300),px=W/2-pw/2,py=H*0.93;cx.fillStyle='rgba(255,255,255,.15)';rr(cx,px,py,pw,14,7);cx.fill();cx.fillStyle='rgba(143,208,242,.5)';cx.fillRect(px+pw*0.3,py,pw*0.62,14);cx.fillStyle='rgba(255,107,129,.6)';cx.fillRect(px+pw*0.92,py,pw*0.08,14);cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-2,py-5,4,24)}}
+  if(g.ph==='pow'){const pw=Math.min(W*0.7,380),px=W/2-pw/2,py=H*0.9,bh=18,ls=Math.min(12,W*0.028);cx.fillStyle='rgba(160,160,170,.55)';cx.fillRect(px,py,pw*0.3,bh);cx.fillStyle='#3a8a4c';cx.fillRect(px+pw*0.3,py,pw*0.62,bh);cx.fillStyle='#c8102e';cx.fillRect(px+pw*0.92,py,pw*0.08,bh);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(px,py,pw,bh);
+  label('te zacht',px+pw*0.15,py+bh+12,ls,'#ddd');label('GOED',px+pw*0.61,py+bh+12,ls,'#b9e7a5');label('over',px+pw*0.96,py+bh+12,ls,'#ff9aa8');cx.fillStyle='#fff';cx.fillRect(px+pw*g.pow-3,py-7,6,bh+14)}}
+ if(g.role==='keep'&&(g.ph==='run'||g.wait>0)&&g.ph!=='done'&&!g.msgT){const zw=gw/3;['← links','↓ midden','→ rechts'].forEach((t,i)=>{const zx=gx-gw/2+i*zw,sel=g.choice===i;cx.fillStyle=sel?'rgba(255,210,122,.35)':'rgba(255,255,255,.08)';cx.fillRect(zx+3,gy+3,zw-6,gh-6);cx.strokeStyle=sel?'#ffd27a':'rgba(255,255,255,.35)';cx.lineWidth=2;cx.strokeRect(zx+3,gy+3,zw-6,gh-6);label(t,zx+zw/2,gy-10,Math.min(16,W*0.035),sel?'#ffd27a':'#fff')});
+  if(g.ph==='run'&&g.wait<=0){const left=Math.max(0,1-g.pt/1.9),bw=gw*0.6;cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(gx-bw/2,gy-32,bw,6);cx.fillStyle='#ffd27a';cx.fillRect(gx-bw/2,gy-32,bw*left,6)}}
  const fs=Math.min(15,W*0.035);
  pill(`${me().name} ${g.me} - ${g.op} ${g.opp.name} · ronde ${Math.min(g.round+1,g.rounds)} van ${g.rounds}`,W/2,22,fs);
  if(g.msgT>0)pill(g.msg,W/2,H*0.5,Math.min(20,W*0.045));
- else if(g.wait<=0&&g.ph!=='done')pill(g.role==='shoot'?(g.ph==='aim'?'Tik om te mikken':g.ph==='pow'?'Tik voor de kracht: in het blauwe stuk':''):(g.choice==null?(TOUCH?'Tik links, midden of rechts om te duiken':'Pijltjes: links, midden of rechts duiken'):'Je duikt naar '+ZN[g.choice]),W/2,H*0.5,fs);
- else if(g.wait>0&&!g.msgT)pill(g.role==='shoot'?'Jij trapt':'Jij keept',W/2,H*0.5,Math.min(20,W*0.045));
+ else if(g.wait<=0&&g.ph!=='done')pill(g.role==='shoot'?(g.ph==='aim'?'Jij trapt: tik als de pijl naar een hoek wijst':g.ph==='pow'?'Tik als het witte streepje in het groene stuk staat':''):(g.choice==null?(TOUCH?'Jij keept: tik op links, midden of rechts in het doel, voor de bal vertrekt':'Jij keept: kies links, midden of rechts met ← ↓ → (of klik in het doel), voor de bal vertrekt'):'Je duikt naar '+ZN[g.choice]+'. Wacht op de bal…'),W/2,H*0.5,fs);
+ else if(g.wait>0&&!g.msgT)pill(g.role==='shoot'?'Jij trapt':'Jij keept: duik links, midden of rechts',W/2,H*0.5,Math.min(20,W*0.045));
 }
 function endSoccer(){const g=G,win=g.me>g.op,draw=g.me===g.op;EV.score+=win?150:draw?50:0;
  endEvent(EV.score,[`Eindstand: ${me().name} ${g.me} - ${g.op} ${g.opp.name}.`,`${g.goals} keer gescoord en ${g.saves} keer gered (60 punten per stuk).`,win?'Gewonnen: +150 punten.':draw?'Gelijkspel: +50 punten.':'Verloren, volgende keer beter.'],win&&g.op===0?'Clean sheet op Bruges Street Soccer':win?'Winnaar van Bruges Street Soccer':null)}
