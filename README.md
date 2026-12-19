@@ -17,3 +17,7 @@ Elke club kiest in het startscherm een personage. Standaard is dat de getekende 
 ```
 
 `club` is `kb`, `zwo`, `bri`, `aet`, `ado`, `sda`, `melk`, of `null` voor alle clubs.
+
+## Evenementen
+
+Na elke drie nachten volgt een evenement (Student Welcome, Bruges Street Soccer, Galabal De Zwoane, Galabal KringBrugge, Beiaard Cantus). De teller staat per speler in de browser (`eiermarkt-cycle-…`). Scores van evenementen gaan naar `submit_score` met nacht 2 tot 6, zodat ze meetellen in het klassement (beste score per nummer).
