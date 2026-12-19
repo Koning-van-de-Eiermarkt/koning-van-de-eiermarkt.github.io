@@ -1216,11 +1216,21 @@ let AC=null,MG=null;
 function ac(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A){AC=new A();MG=AC.createGain();MG.gain.value=0.8;MG.connect(AC.destination)}}if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
 function tone(m,t,dur,vol,type){if(!AC)return;const f=440*Math.pow(2,(m-69)/12),o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+0.05)}
 function piano(m,t){tone(m,t,0.9,0.26,'triangle');tone(m+12,t,0.35,0.06,'sine')}
+// Meezingende zaal: een zachte stem speelt het hele lied mee op de achtergrond, zodat je het lied herkent
+// en de maat hoort, ook als je een tegel mist. Jouw juiste tegels klinken als piano luid bovenuit.
+const GUIDE_VOL=0.07;
+function voice(m,t,dur,vol){if(!AC)return;const f=440*Math.pow(2,(m-69)/12),g=AC.createGain(),lp=AC.createBiquadFilter(),end=t+Math.max(0.1,dur*0.9);
+ lp.type='lowpass';lp.frequency.value=Math.min(2600,f*3.5);
+ g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.035);g.gain.setValueAtTime(vol,Math.max(t+0.035,end-0.05));g.gain.exponentialRampToValueAtTime(0.0001,end+0.1);
+ lp.connect(g);g.connect(MG);
+ for(const d of[-7,7]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(lp);o.start(t);o.stop(end+0.15)}}
+// plant de noten van de komende kwartseconde in; noten tijdens Silentium ('rest') en noten die al voorbij zijn (tabblad was weg) slaan we over
+function guide(notes,t0,from,now){let i=from||0;while(i<notes.length&&notes[i].t<now+0.25){const n=notes[i];if(n.hit!=='rest'&&n.t>now-0.05)voice(n.m,t0+n.t,n.d,GUIDE_VOL);i++}return i}
 function clk(){return AC?AC.currentTime:performance.now()/1000}
 function showCantusIntro(){
  S.phase='place';
  show(`<p class="kick">Student Village · 't Cachot</p><h2>Cantus in 't Cachot</h2>
- <p>De senior slaat op tafel en de zaal zet De Vlaamse Leeuw in. Tegels vallen naar beneden in vier rijen. Tik ze precies als ze op de witte lijn staan: elke juiste tegel speelt een noot van het lied.</p>
+ <p>De senior slaat op tafel en de zaal zet De Vlaamse Leeuw in. De zaal zingt zacht mee op de achtergrond, zodat je het lied herkent en de maat hoort. Tegels vallen naar beneden in vier rijen. Tik ze precies als ze op de witte lijn staan: elke juiste tegel speelt jouw noot luid boven de zaal uit.</p>
  <div class="disc"><strong>Bediening</strong><span>${TOUCH?'Tik in de rij van de tegel.':'Toetsen D, F, J en K, of de pijltjes, of klik in de rij.'} Zet je geluid aan.</span></div>
  <p class="small">Perfect is 2 bonuspunten, goed is 1, en elke reeks van 10 levert 5 extra op. Hoe zatter, hoe meer de rijen wiebelen.</p>
  <div class="row"><button class="btn" data-act="cgo">Start de cantus</button><button class="btn alt" data-act="back">Terug naar het plein</button></div>`);
@@ -1229,7 +1239,7 @@ function startCantus(){
  ac();S.sang=true;S.phase='cantus';hide();
  const e=60/BPM/2,lead=8*e;let at=0;
  const notes=SONG.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:laneOf(m),hit:null,ht:0};at+=d;return n});
- G={k:'cantus',t0:clk()+0.35,e,lead,notes,end:lead+at*e+1.4,beat:0,beats:4+CHORDS.length*4,p:0,ok:0,miss:0,combo:0,best:0,pops:[],flash:[0,0,0,0],bad:[0,0,0,0],geo:null,done:false};
+ G={k:'cantus',t0:clk()+0.35,e,lead,notes,end:lead+at*e+1.4,beat:0,beats:4+CHORDS.length*4,p:0,ok:0,miss:0,combo:0,best:0,pops:[],flash:[0,0,0,0],bad:[0,0,0,0],geo:null,done:false,gi:0};
  mode='cantus';
 }
 function cNow(){return clk()-G.t0}
@@ -1241,7 +1251,8 @@ function upCantus(dt){
   else{const bar=Math.floor((b-4)/4),bi=(b-4)%4,ch=CHORDS[bar];
    if(bi%2===0)tone(ch==='C'?48:43,t,0.35,0.22,'triangle');
    else(ch==='C'?[55,60,64]:[55,59,62]).forEach(m=>tone(m,t,0.18,0.06,'square'))}
-  g.beat++}}
+  g.beat++}
+  g.gi=guide(g.notes,g.t0,g.gi,now)}
  for(const n of g.notes)if(!n.hit&&now>n.t+0.17){n.hit='miss';n.ht=now;g.miss++;g.combo=0;g.bad[n.lane]=1}
  if(now>g.end)endCantus();
 }
@@ -1303,13 +1314,13 @@ const EVENTS=[
   how:'Trappen: tik als de pijl naar een hoek wijst, en tik nog eens als het witte streepje in het groene stuk van de krachtbalk staat (grijs is te zacht, rood gaat over). Keepen: kies links, midden of rechts met de pijltjes ← ↓ →, of tik op dat deel van het doel, voor de bal vertrekt. Duik dan op tijd: tik of druk op spatie als de ring rond de bal groen wordt. Goede kant en goed getimed is altijd gepakt. Let op de voet van de schutter.'},
  {id:'galazwo',night:4,name:'Galabal De Zwoane',place:'De balzaal',
   txt:'De Zwoane geeft het galabal van het eerste semester. Kies je outfit en dans drie walsen.',
-  how:'Pijlen vallen naar beneden op de maat van de wals. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. De eerste wals is rustig, de tweede iets sneller en de laatste is echt moeilijk. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
+  how:'Pijlen vallen naar beneden op de maat van de wals, en het orkest speelt de melodie zacht mee. Tik ze als ze op de lijn staan, met de pijltjestoetsen, D F J K, of je vinger. De eerste wals is rustig, de tweede iets sneller en de laatste is echt moeilijk. Een chiquere outfit levert meer punten op, maar dan vallen de pijlen sneller. Leden van De Zwoane krijgen 10% extra als gastheer.'},
  {id:'galakb',night:5,name:'Galabal KringBrugge',place:'De bar van het gala',
   txt:'KringBrugge geeft het galabal van het tweede semester. Jij staat achter de bar.',
   how:'Bestellingen komen binnen op bonnetjes. Zet de drankjes van het eerste bonnetje in de juiste volgorde op de toog, met 1, 2, 3 en 4 of de knoppen. Snel serveren levert fooi op. Een fout drankje kost punten en het bonnetje begint opnieuw.'},
  {id:'beiaard',night:6,name:'Beiaard Cantus',place:'De Markt, onder het Belfort',
   txt:'De grote cantus voor alle clubs samen. Drie liederen (Io Vivat, The Wild Rover en Loch Lomond), steeds sneller, met tussendoor een ad fundum.',
-  how:'Tik de tegels op de maat zoals in \'t Cachot. Roept de senior "Silentium!", dan stopt het lied: tik dan niet, anders krijg je strafpunten. Bij "Tempus!" gaat het verder. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
+  how:'Tik de tegels op de maat zoals in \'t Cachot. Het lied klinkt zacht op de achtergrond, zodat je het herkent en de maat houdt. Roept de senior "Silentium!", dan stopt het lied: tik dan niet, anders krijg je strafpunten. Bij "Tempus!" gaat het verder. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
 ];
 const EV_KEY=()=>'eiermarkt-cycle-'+(ACC.user?ACC.user.id:'gast');
 function cyc(){try{return +localStorage.getItem(EV_KEY())||0}catch(e){return 0}}
@@ -1497,7 +1508,7 @@ function rhStart(o){
  let at=0;const notes=o.song.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:lane(m),hit:null,ht:0};at+=d;return n});
  const total=lead+at*e,sil=[];
  for(let i=0;i<(o.nsil||0);i++){const nb=Math.round(at/o.meter),b0=3+Math.floor((i+0.3+Math.random()*0.4)*(nb-6)/(o.nsil||1)),from=lead+b0*bar,to=from+(o.silBars||2)*bar;sil.push({from,to});for(const n of notes)if(n.t>=from-0.05&&n.t<to)n.hit='rest'}
- return Object.assign({e,bar,lead,notes,total,end:total+1.2,t0:clk()+0.35,beat:0,nbeats:Math.ceil(total/(2*e))+1,p:0,ok:0,miss:0,combo:0,best:0,pen:0,flash:[0,0,0,0],bad:[0,0,0,0],sil,geo:null},o);
+ return Object.assign({e,bar,lead,notes,total,end:total+1.2,t0:clk()+0.35,beat:0,nbeats:Math.ceil(total/(2*e))+1,p:0,ok:0,miss:0,combo:0,best:0,pen:0,flash:[0,0,0,0],bad:[0,0,0,0],sil,geo:null,gi:0},o);
 }
 function rhNow(r){return clk()-r.t0}
 function rhSil(r,t){return r.sil.find(s=>t>=s.from&&t<s.to)}
@@ -1509,7 +1520,8 @@ function rhUpdate(r,dt){
   else{const bi=(b-leadB)%bpb,bar=Math.floor((b-leadB)/bpb),ch=CH[r.chords[bar%r.chords.length]]||CH.C,tm=r.lead*r.bar+bar*r.bar;
    if(!rhSil(r,tm+bi*2*r.e)){if(bi===0)tone(ch.b,t,0.4,0.22,'triangle');else ch.c.forEach(m=>tone(m,t,0.16,0.05,'square'));
     if(r.bells&&bi===0)[84,91].forEach((m,k)=>tone(m,t+k*0.05,1.4,0.07,'sine'))}}
-  r.beat++}}
+  r.beat++}
+  r.gi=guide(r.notes,r.t0,r.gi,now)}
  for(const n of r.notes)if(!n.hit&&now>n.t+0.17){n.hit='miss';n.ht=now;r.miss++;r.combo=0;r.bad[n.lane]=1}
  const s=rhSil(r,now);if(s&&!s.shown){s.shown=true;pop('Silentium!',W/2,H*0.35,'#ff6b81')}if(s===undefined){for(const q of r.sil)if(q.shown&&!q.done&&now>=q.to){q.done=true;pop('Tempus!',W/2,H*0.35,'#8fd0f2')}}
  return now>r.end;
