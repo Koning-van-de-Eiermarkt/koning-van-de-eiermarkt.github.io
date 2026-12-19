@@ -78,7 +78,7 @@ create table public.night_limits (
 alter table public.night_limits enable row level security;
 create policy "iedereen ziet grenzen" on public.night_limits for select using (true);
 insert into public.night_limits (night, max_score, min_seconds) values
-  (1, 100000, 60), (2, 100000, 60), (3, 100000, 60), (4, 100000, 60),
+  (1, 100000, 15), (2, 100000, 60), (3, 100000, 60), (4, 100000, 60),
   (5, 100000, 60), (6, 100000, 60), (7, 100000, 30);
 
 -- Scores: iedereen kan ze lezen, maar alleen submit_score kan ze toevoegen.
