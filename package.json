@@ -1,0 +1,12 @@
+{
+  "name": "koning-van-de-eiermarkt",
+  "private": true,
+  "description": "Bouwt de 3D-module game3d.js uit src3d/ (het spel zelf draait zonder build).",
+  "scripts": {
+    "build3d": "esbuild src3d/main.js --bundle --format=esm --minify --target=es2019 --outfile=game3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
