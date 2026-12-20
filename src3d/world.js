@@ -1,4 +1,4 @@
-import {THREE, rng, lam, basic, cobbleTex, brickTex, woodTex, signTex, stripeTex, markerTex, charSprite, blob, canvasTex} from './common.js';
+import {THREE, rng, lam, basic, cobbleTex, brickTex, woodTex, signTex, stripeTex, markerTex, charSprite, blob, canvasTex, studentTex, texSprite} from './common.js';
 
 // De 2D-wereld (pixels) wordt 1 op 1 in 3D gezet: x naar X, y naar Z.
 // 40 pixels is 1 meter; in de diepte rekken we 1,6 keer uit, want het 2D-plein is in perspectief samengedrukt.
@@ -471,9 +471,9 @@ export function createWorld(B, renderer) {
   const ents = new THREE.Group();
   scene.add(ents);
   let npcFor = null, npcs = [];
-  function makeChar(src, h) {
+  function makeChar(src, h, sprite) {
     const g = new THREE.Group();
-    const s = charSprite(src, h);
+    const s = sprite || charSprite(src, h);
     g.add(s); g.add(blob(0.38));
     g.userData.sprite = s;
     ents.add(g);
@@ -483,7 +483,7 @@ export function createWorld(B, renderer) {
     if (npcFor === B.NPCS) return;
     for (const n of npcs) ents.remove(n);
     npcs = B.NPCS.map((n, i) => {
-      const g = makeChar(B.charSrc(n.c), 1.65 + ((i * 37) % 10) / 50);
+      const g = makeChar(null, 0, texSprite(studentTex(B.C[n.c].cols, i * 7 + 3 + (B.seed ? B.seed() : 0)), 0.5, 1.62 + ((i * 37) % 10) / 45));
       g.userData.kind = 'npc'; g.userData.i = i;
       g.userData.sprite.userData.kind = 'npc'; g.userData.sprite.userData.i = i;
       return g;
@@ -530,16 +530,20 @@ export function createWorld(B, renderer) {
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   let camInit = false, T = 0;
   const lastDir = new WeakMap();
+  const camRight = new THREE.Vector3(1, 0, 0);
   function placeChar(g, x, y, dir, moving, walk, ph) {
     g.position.set(X(x), 0, Z(y));
     const s = g.userData.sprite;
     const bob = moving ? Math.abs(Math.cos(walk || 0)) * 0.08 : (B.RM ? 0 : Math.sin(T * 2 + (ph || 0)) * 0.015);
     s.position.y = bob;
     s.material.rotation = moving ? Math.sin(walk || 0) * 0.05 : 0;
-    let f = lastDir.get(g) || false;
-    if (dir === 'left') f = true; else if (dir === 'right') f = false;
-    lastDir.set(g, f);
-    s.userData.setFlip(f);
+    const prev = lastDir.get(g) || {x: g.position.x, z: g.position.z, f: false};
+    const dx = g.position.x - prev.x, dz = g.position.z - prev.z;
+    const side = dx * camRight.x + dz * camRight.z;
+    if (Math.abs(side) > 0.002) prev.f = side < 0;
+    prev.x = g.position.x; prev.z = g.position.z;
+    lastDir.set(g, prev);
+    s.userData.setFlip(prev.f);
   }
 
   const ray = new THREE.Raycaster();
@@ -592,11 +596,17 @@ export function createWorld(B, renderer) {
       // camera volgt de speler van achter en boven
       const px = X(P.x), pz = Z(P.y);
       const tp = v3.set(px, 0, pz);
-      const want = new THREE.Vector3(tp.x, 8.4, tp.z + 11.8);
-      const look = new THREE.Vector3(tp.x, 1.3, tp.z - 3.5);
+      // rondkijken: de camera draait rond de speler (yaw) en kan hoger of lager (pitch)
+      const yaw = B.cam.yaw, pitch = B.cam.pitch, dist = B.cam.dist;
+      const back = Math.cos(pitch) * dist, up = Math.sin(pitch) * dist;
+      const want = new THREE.Vector3(tp.x + Math.sin(yaw) * back, up, tp.z + Math.cos(yaw) * back);
+      want.x = Math.max(-4.5, Math.min(WWm + 4.5, want.x));
+      want.z = Math.max(FRONT + 0.8, Math.min(BACKZ + 14, want.z));
+      const look = new THREE.Vector3(tp.x - Math.sin(yaw) * 3.5, 1.3, tp.z - Math.cos(yaw) * 3.5);
       if (!camInit) { camPos.copy(want); camLook.copy(look); camInit = true; }
-      const k = Math.min(1, dt * 4);
+      const k = Math.min(1, dt * (B.cam.drag ? 14 : 4));
       camPos.lerp(want, k); camLook.lerp(look, k);
+      camRight.set(Math.cos(yaw), 0, -Math.sin(yaw));
       cam.position.copy(camPos);
       const z = B.zat();
       if (z > 30 && !B.RM) {

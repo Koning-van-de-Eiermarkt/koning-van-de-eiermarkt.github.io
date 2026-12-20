@@ -34,6 +34,9 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 main{max-width:1300px;margin:auto;padding-bottom:36px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 310px;align-items:start}}
 .console{background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.console:fullscreen,.console.full{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;display:flex;flex-direction:column;gap:8px;padding:8px}
+.console:fullscreen #stage,.console.full #stage{flex:1;aspect-ratio:auto;min-height:0}
+#fsbtn{margin-left:auto;cursor:pointer;font:inherit;color:inherit}
 #hud{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px}
 .chip{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .chip strong{font-variant-numeric:tabular-nums}
@@ -126,6 +129,7 @@ dialog p{color:var(--soft);margin:8px 0}
 <main class="band">
   <section class="console" aria-label="Spel">
     <div id="hud">
+      <button class="chip" id="fsbtn" type="button" aria-pressed="false">⛶ Volledig scherm</button>
       <span class="chip" id="clock">22:00</span>
       <span class="chip">Kas <strong id="cash">€270</strong></span>
       <span class="chip zat">Zatmeter <span class="meter"><i id="zbar"></i></span><strong id="zval">15%</strong></span>
@@ -302,10 +306,12 @@ function afterProfile(){
  if(ACC.profile){const c=clubOf(ACC.profile.club);if(c)GAME.setClub(c.id)}
  if(GAME.phase==='start')GAME.showStart();
  loadLb();
+ if(ACC.user&&!ACC.adminChecked){ACC.adminChecked=true;sb.rpc('is_admin').then(r=>{ACC.admin=!r.error&&r.data===true;if(ACC.admin&&GAME.phase==='start')GAME.showStart()}).catch(()=>{})}
 }
 async function submitNight(){
  if(!ACC.profile)return;
  const msg=t=>{const el=document.getElementById('savemsg');if(el)el.textContent=t};
+ if(GAME.state.test){msg('Testmodus: deze score wordt niet opgeslagen.');return}
  const S=GAME.state,{score}=GAME.nightScore(),secs=Math.round((Date.now()-S.t0)/1000);
  const r=await sb.rpc('submit_score',{p_night:1,p_score:score,p_seconds:secs});
  if(r.error){msg('Niet opgeslagen: '+r.error.message);return}
@@ -430,7 +436,7 @@ function showStart(){
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
  ${(()=>{const u=upcomingEvent();return`<p class="small">Nog ${u.left} ${u.left===1?"nacht":"nachten"} tot het volgende evenement: <strong>${u.ev.name}</strong>.</p>`})()}
  ${trophies().length?`<p class="small">Jouw trofeeën: ${trophies().map(esc).join(", ")}.</p>`:""}
- <div class="row"><button class="btn" data-act="begin">Start de nacht</button></div>`);
+ <div class="row"><button class="btn" data-act="begin">Start de nacht</button>${isAdmin()?'<button class="btn alt" data-act="admin">Testmenu</button>':''}</div>`);
  const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>{setSkin(sk.value);showStart()});
  const t3=card.querySelector('#pick3d');if(t3)t3.addEventListener('change',()=>{USE3D=t3.checked;try{localStorage.setItem('eiermarkt-3d',USE3D?'1':'0')}catch(e){}});
  const sel=card.querySelector('#clubpick');if(sel)sel.addEventListener('change',()=>{setClub(sel.value);showStart()});
@@ -488,7 +494,15 @@ function hourStart(){
 }
 function act(a,i){
  if(a==='login'){openAccount();return}
- if(a==='evgo'){const ev=nextEvent();if(ev)startEvent(ev);return}
+ if(a==='evgo'){const ev=S.test&&S.testEv?S.testEv:nextEvent();if(ev)startEvent(ev);return}
+ if(a==='admin'){if(isAdmin())showAdmin();return}
+ if(a==='tback'){S=fresh();render();showStart();return}
+ if(isAdmin()&&(a==='tduel'||a==='tev'||a==='tworld')){
+  const os=card.querySelector('#adopp'),oid=os?os.value:CLUBS.find(c=>c.id!==ME).id;
+  S=fresh();S.test=true;
+  if(a==='tduel'){NIGHT=[{t:'22:00',opp:oid,g:i}];hourStart();render();S.phase='intro';showIntro();return}
+  if(a==='tev'){S.testEv=EVENTS[+i];render();showEventIntro(S.testEv);return}
+  hourStart();S.kas[ME]=500;if(CAN3D)S.sides=SIDES.map(s=>s.id);render();enterWorld(true);snapCam();return}
  if(a==='evdone'){S=fresh();render();showStart();return}
  if(a==='begin'||a==='again'){buildNight();if(nextEvent()){S=fresh();render();showStart();return}if(a==='again'&&!ACC.profile){S=fresh();render();showStart();return}S=fresh();hourStart();enterWorld(true);snapCam();return}
  if(a==='shop'){showPlace('fri');return}
@@ -498,7 +512,7 @@ function act(a,i){
  if(a==='go'||a==='goex'){if(S.zat>=100)return;S.expert=a==='goex'&&NIGHT[S.hour].g!=='bid';S.phase='play';hide();const g=NIGHT[S.hour].g;if(g==='af')startAF();else if(g==='stack')startStack();else if(NEW3D.includes(g))start3D(g,null);else startBid();return}
  if(a==='sidego'){const s=SIDES.find(q=>q.id===i);if(!s||!S.sides||!S.sides.includes(i)||S.sideDone[i]||S.zat>=100)return;S.phase='side';start3D(s.g,i);return}
  if(a==='forfeit'){finishDuel(false,`De portier hield ${me().name} buiten. Forfait.`);return}
- if(a==='next'){S.hour++;if(S.hour>=NIGHT.length){S.hour=NIGHT.length;S.phase='end';setCyc(cyc()+1);save();render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
+ if(a==='next'){S.hour++;if(S.hour>=NIGHT.length){S.hour=NIGHT.length;S.phase='end';if(!S.test){setCyc(cyc()+1);save()}render();showEnd();submitNight()}else{CLUBS.forEach(c=>S.kas[c.id]+=c.inc);S.zat=Math.min(100,S.zat+6);hourStart();render();enterWorld()}return}
  if(a==='wheel'){S.after='next';S.phase='wheel';showWheel('Je won een expert-duel. Draai aan het rad!');return}
  if(a==='spin'){spinWheel();return}
  if(a==='wdone'){if(S.spins>0){showWheel('Nog een draai!');return}if(S.after==='next')act('next');else enterWorld();return}
@@ -732,10 +746,17 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TOUCH=true;else
  if(mode==='af'||mode==='stack'){e.preventDefault();tap();return}
  const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
  if(mode==='cantus'&&G&&G.geo){e.preventDefault();const l=Math.floor((px-G.geo.x0)/G.geo.lw);if(l>=0&&l<CLANES)cantusTap(l);return}
- if(mode==='world'){e.preventDefault();worldTap(px,py)}
+ if(mode==='world'){e.preventDefault();if(use3D()&&ov.hidden&&S.phase==='world'){LOOK={x:px,y:py,id:e.pointerId,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}worldTap(px,py)}
  if(mode==='ev'){e.preventDefault();eventTap(px,py)}});
 const KMAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',KeyZ:'u',KeyQ:'l',ArrowDown:'d',KeyS:'d'},CKEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
 function typing(e){const t=e.target;return(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))||(typeof dlg!=='undefined'&&dlg.open)}
+// rondkijken in 3D: sleep met de muis of je vinger
+let LOOK=null;const CAM3={yaw:0,pitch:0.62,dist:14.5,drag:false};
+for(const t of['pointermove','pointerup','pointercancel'])cv.addEventListener(t,e=>{
+ if(!LOOK||e.pointerId!==LOOK.id)return;const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
+ if(t==='pointermove'){const dx=px-LOOK.x,dy=py-LOOK.y;if(!LOOK.moved&&Math.hypot(dx,dy)>7)LOOK.moved=true;if(LOOK.moved){CAM3.yaw-=dx*0.007;CAM3.pitch=Math.max(0.18,Math.min(1.25,CAM3.pitch+dy*0.004));CAM3.drag=true;LOOK.x=px;LOOK.y=py}return}
+ const tapped=!LOOK.moved&&t==='pointerup';LOOK=null;CAM3.drag=false;if(tapped&&mode==='world')worldTap(px,py)});
+cv.addEventListener('wheel',e=>{if(mode!=='world'||!use3D()||!ov.hidden)return;e.preventDefault();CAM3.dist=Math.max(7,Math.min(24,CAM3.dist*(e.deltaY>0?1.1:0.9)))},{passive:false});
 for(const t of['pointermove','pointerup','pointercancel'])cv.addEventListener(t,e=>{if(mode!=='d3'||!D3)return;const b=cv.getBoundingClientRect();D3.pointer(t==='pointermove'?'move':'up',e.clientX-b.left,e.clientY-b.top)});
 addEventListener('keydown',e=>{if(typing(e))return;
  if(mode==='d3'&&D3){if(['Space','Enter','ArrowLeft','ArrowRight','KeyA','KeyD','KeyQ'].includes(e.code)){e.preventDefault();if(!e.repeat)D3.key(e.code,true)}return}
@@ -1155,7 +1176,7 @@ function upWorld(dt){
  let vx=0,vy=0;
  if(active){
   if(KEYS.l)vx-=1;if(KEYS.r)vx+=1;if(KEYS.u)vy-=1;if(KEYS.d)vy+=1;
-  if(vx||vy){P.target=null;P.way=null}
+  if(vx||vy){P.target=null;P.way=null;if(use3D()&&CAM3.yaw){const c=Math.cos(CAM3.yaw),s=Math.sin(CAM3.yaw);[vx,vy]=[vx*c+vy*s,-vx*s+vy*c]}}
   else if(P.target){const t=P.way||P.target,dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
    if(d<10){if(P.way)P.way=null;else{const en=P.target.enter;P.target=null;if(en){useSpot(en);return}}}
    else{vx=dx/d;vy=dy/d}}
@@ -1249,6 +1270,18 @@ function planNight(){
   if(!wBlocked(x,y)&&Math.hypot(x-SPAWN.x,y-SPAWN.y)>150&&!PICK.some(p=>Math.hypot(p.x-x,p.y-y)<220)&&!SIDES.some(s=>Math.hypot(s.x-x,s.y-y)<90))PICK.push({x,y,taken:false})}
 }
 function toast(txt){WTOAST={txt,t:2.6}}
+// testmenu: alleen zichtbaar voor een beheerder (de databank zegt dat via is_admin)
+function isAdmin(){return typeof ACC!=='undefined'&&!!ACC.user&&ACC.admin===true}
+function showAdmin(){
+ const b=(act,i,t)=>`<button class="btn alt" data-act="${act}" data-i="${i}" style="margin:3px">${t}</button>`;
+ show(`<p class="kick">Alleen voor jou</p><h2>Testmenu</h2>
+ <p>Speel meteen elk duel, evenement of het plein. Niets hiervan telt mee in het klassement, en je nachtteller blijft staan.</p>
+ <label class="pick">Tegenstander <select id="adopp">${CLUBS.filter(c=>c.id!==ME).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
+ <p class="kick" style="margin-top:10px">Duels</p><div>${Object.keys(GAMES).filter(g=>CAN3D||!NEW3D.includes(g)).map(g=>b('tduel',g,GAMES[g].name)).join('')}</div>
+ <p class="kick" style="margin-top:10px">Evenementen</p><div>${EVENTS.map((e,i)=>b('tev',i,e.name)).join('')}</div>
+ <p class="kick" style="margin-top:10px">Plein</p><div>${b('tworld',0,'Plein met alle uitdagingen en €500')}</div>
+ <div class="row"><button class="btn" data-act="tback">Terug</button></div>`);
+}
 // springen: spatie, of de springknop op een gsm
 let JBTN=null;
 function jump(){if(S.phase!=='world'||!ov.hidden)return;if(!(P.jz>0)&&!P.jv){P.jv=4.4;sfx('jump')}}
@@ -1322,19 +1355,30 @@ function drawWorld3D(){
   const n=NIGHT[Math.min(S.hour,NIGHT.length-1)];
   pill(`${n.t} · ${opp().name} wacht ergens op het plein`,W/2,H-22,Math.max(11,fs*0.85));
   if(PICK.length){const t=`Bierdopjes ${S.caps||0}/${PICK.length}`;cx.font=`700 ${Math.max(10,fs*0.8)}px Rubik, system-ui, sans-serif`;pill(t,cx.measureText(t).width/2+fs*1.6,22,Math.max(10,fs*0.8))}
-  if(WT<10&&S.hour===0)pill(TOUCH?'Tik waar je heen wil. Zoek de gouden dopjes en de ★':'Lopen met pijltjes of WASD, springen met spatie, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8));
+  if(WT<10&&S.hour===0)pill(TOUCH?'Tik om te lopen, sleep om rond te kijken. Zoek de gouden dopjes en de ★':'Lopen met WASD, springen met spatie, slepen met de muis om rond te kijken, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8));
  }
  drawToast(fs);drawJumpBtn();
 }
-const B3={PLACES,TOP,BOT,WW,WH,FOUNT,TREES,LAMPS,C,SIDES,RM,
+const B3={cam:CAM3,PLACES,TOP,BOT,WW,WH,FOUNT,TREES,LAMPS,C,SIDES,RM,
  get P(){return P},get NPCS(){return NPCS},get OPPP(){return OPPP},
  charSrc,playerSrc,oppClub:()=>S&&S.hour<NIGHT.length?opp():null,hasDuel:()=>!!S&&S.phase!=='end'&&S.hour<NIGHT.length,
  sidesActive:()=>activeSides().map(s=>s.id),pickups:()=>PICK,zat:()=>S?S.zat:0};
 let D3=null,USE3D=true;try{USE3D=localStorage.getItem('eiermarkt-3d')!=='0'}catch(e){}
 function use3D(){return !!(D3&&USE3D)}
+// volledig scherm: echt fullscreen waar het kan, anders vult de spelconsole het venster (iPhone)
+(()=>{const con=document.querySelector('.console'),fb=$('fsbtn');if(!con||!fb)return;
+ const isFull=()=>document.fullscreenElement===con||con.classList.contains('full');
+ const upd=()=>{const f=isFull();fb.textContent=f?'✕ Sluit volledig scherm':'⛶ Volledig scherm';fb.setAttribute('aria-pressed',f);document.body.style.overflow=con.classList.contains('full')?'hidden':''};
+ fb.addEventListener('click',()=>{
+  if(isFull()){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});con.classList.remove('full');upd();return}
+  if(con.requestFullscreen&&document.fullscreenEnabled)con.requestFullscreen({navigationUI:'hide'}).catch(()=>{con.classList.add('full');upd()});else con.classList.add('full');
+  upd()});
+ document.addEventListener('fullscreenchange',upd);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&con.classList.contains('full')){con.classList.remove('full');upd()}});
+})();
 function load3D(){
  if(!CAN3D||D3)return;
- import('./game3d.js?v=1').then(m=>{D3=m.init($('cv3'),B3);if(W)D3.resize(W,H,DPR);if(mode==='world')D3.snap()})
+ import('./game3d.js?v=2').then(m=>{D3=m.init($('cv3'),B3);if(W)D3.resize(W,H,DPR);if(mode==='world')D3.snap()})
  .catch(e=>{console.warn('3D niet beschikbaar',e);CAN3D=false;GTYPES=GT_OLD;D3=null;if(S&&S.phase==='start'){buildNight();render()}});
 }
 
@@ -1501,13 +1545,15 @@ function startEvent(ev){
 function endEvent(score,lines,trophy){
  const ev=EV.ev;score=Math.max(0,Math.round(score));EV.final=score;
  G=null;mode='plaza';S.phase='evend';
+ if(S.test)trophy=null;
  if(trophy)addTrophy(trophy);
- try{const k='eiermarkt-ev-'+ev.id+'-'+ME,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,String(score))}catch(e){}
+ if(!S.test)try{const k='eiermarkt-ev-'+ev.id+'-'+ME,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,String(score))}catch(e){}
  show(`<p class="kick">${ev.place}</p><h2>${ev.name}: ${score} punten</h2>
  <ul class="list">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
  ${trophy?`<p class="ok">Trofee verdiend: ${trophy}</p>`:''}
  <div class="disc"><strong>Score: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
  <div class="row"><button class="btn" data-act="evdone">Verder naar de volgende nacht</button></div>`);
+ if(S.test){const el=document.getElementById('savemsg');if(el)el.textContent='Testmodus: deze score wordt niet opgeslagen.';return}
  setCyc(cyc()+1);
  if(ACC.profile&&typeof sb!=='undefined'&&sb)submitEvent(ev.night,score);
 }
