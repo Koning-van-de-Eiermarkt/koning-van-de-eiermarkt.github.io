@@ -46,7 +46,8 @@ main{max-width:1300px;margin:auto;padding-bottom:36px;display:grid;gap:18px;grid
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
 #stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#050f2e}
 @media(max-width:640px){#stage{aspect-ratio:3/4;min-height:440px}}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #cv3{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden}
 #ov{position:absolute;inset:0;display:flex;overflow:auto;padding:14px;background:rgba(4,12,34,.45)}
 #ov[hidden]{display:none}
@@ -754,6 +755,11 @@ const KMAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',
 function typing(e){const t=e.target;return(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))||(typeof dlg!=='undefined'&&dlg.open)}
 // rondkijken in 3D: sleep met de muis of je vinger
 let LOOK=null;const CAM3={yaw:0,pitch:0.62,dist:14.5,drag:false};
+// geen 'afbeelding kopiëren'-menu op het spel; muis aan de linker- of rechterrand = automatisch rondkijken
+document.getElementById('stage').addEventListener('contextmenu',e=>e.preventDefault());
+const EDGE={v:0};
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||LOOK){EDGE.v=0;return}const b=cv.getBoundingClientRect(),f=(e.clientX-b.left)/b.width,z=0.14;EDGE.v=f<z?-(z-f)/z:f>1-z?(f-(1-z))/z:0});
+cv.addEventListener('pointerleave',()=>{EDGE.v=0});
 for(const t of['pointermove','pointerup','pointercancel'])cv.addEventListener(t,e=>{
  if(!LOOK||e.pointerId!==LOOK.id)return;const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
  if(t==='pointermove'){const dx=px-LOOK.x,dy=py-LOOK.y;if(!LOOK.moved&&Math.hypot(dx,dy)>7)LOOK.moved=true;if(LOOK.moved){CAM3.yaw-=dx*0.007;CAM3.pitch=Math.max(0.18,Math.min(1.25,CAM3.pitch+dy*0.004));CAM3.drag=true;LOOK.x=px;LOOK.y=py}return}
@@ -1175,6 +1181,7 @@ function faceDir(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(
 function upWorld(dt){
  WT+=dt;
  const active=ov.hidden&&S.phase==='world';
+ if(active&&use3D()&&!TOUCH&&EDGE.v&&!CAM3.drag)CAM3.yaw-=EDGE.v*1.9*dt;
  let vx=0,vy=0;
  if(active){
   if(KEYS.l)vx-=1;if(KEYS.r)vx+=1;if(KEYS.u)vy-=1;if(KEYS.d)vy+=1;
@@ -1897,7 +1904,7 @@ function start(){
  try{const c=localStorage.getItem('eiermarkt-club');if(C[c]){ME=c;buildNight()}}catch(e){}
  S=fresh();render();$('inc').innerHTML=incRows();route();requestAnimationFrame(loop);load3D();
 }
-window.GAME={clubs:CLUBS,flagH,act,setClub,get state(){return S},get phase(){return S&&S.phase},route,showStart,nightScore,get me(){return ME},get night(){return NIGHT}};
+window.GAME={clubs:CLUBS,flagH,act,setClub,get state(){return S},get phase(){return S&&S.phase},route,showStart,nightScore,get me(){return ME},get night(){return NIGHT},get cam(){return CAM3}};
 start();
 }
 initAccounts();
