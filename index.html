@@ -417,7 +417,7 @@ const KEY=()=>'eiermarkt-best-'+ME;
 function best(){try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch(e){return null}}
 
 function showStart(){
- {const ev=nextEvent();if(ev){showEventIntro(ev);return}}
+ if(nextEvent()){showEventChoice();return}
  buildNight();if(S&&S.phase!=='play')render();
  const b=best(),m=me(),locked=!!(ACC.profile);
  show(`<h2>Eén nacht op de Eiermarkt</h2>
@@ -434,7 +434,7 @@ function showStart(){
  </ul>
  ${ACC.user?'':`<p class="small">Je speelt als gast. <button class="linkbtn" data-act="login">Meld je aan</button> om in het klassement te komen.</p>`}
  ${b?`<p class="small">Jouw beste nacht met ${m.name}: plaats ${b.rank}, ${b.wins} duels gewonnen${b.score?`, score ${b.score}`:''}.</p>`:''}
- ${(()=>{const u=upcomingEvent();return`<p class="small">Nog ${u.left} ${u.left===1?"nacht":"nachten"} tot het volgende evenement: <strong>${u.ev.name}</strong>.</p>`})()}
+ ${(()=>{const u=upcomingEvent();return`<p class="small">Nog ${u.left} ${u.left===1?"nacht":"nachten"} tot het volgende evenement. Je kiest zelf welk.</p>`})()}
  ${trophies().length?`<p class="small">Jouw trofeeën: ${trophies().map(esc).join(", ")}.</p>`:""}
  <div class="row"><button class="btn" data-act="begin">Start de nacht</button>${isAdmin()?'<button class="btn alt" data-act="admin">Testmenu</button>':''}</div>`);
  const sk=card.querySelector('#skinpick');if(sk)sk.addEventListener('change',()=>{setSkin(sk.value);showStart()});
@@ -481,7 +481,7 @@ function showEnd(){
  <p>${rank===1?`${me().name} sluit de nacht af als baas van de Eiermarkt: het duel gewonnen en nog €${S.kas[ME]} in kas.`:`${t[0].name} gaat met de kroon naar huis. ${me().name} ${wins?'won':'verloor'} het duel en heeft nog €${S.kas[ME]} in kas. Volgende nacht revanche.`}</p>
 <div class="disc"><strong>Score van deze nacht: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
  ${b?`<p class="small">Jouw beste nacht met ${me().name}: score ${b.score||'?'}, plaats ${b.rank}.</p>`:''}
- <div class="row"><button class="btn" data-act="again">${nextEvent()?'Naar het evenement: '+nextEvent().name:'Volgende nacht'}</button>${ACC.user?'':'<button class="btn alt" data-act="login">Aanmelden</button>'}</div>`);
+ <div class="row"><button class="btn" data-act="again">${nextEvent()?'Kies een evenement':'Volgende nacht'}</button>${ACC.user?'':'<button class="btn alt" data-act="login">Aanmelden</button>'}</div>`);
 }
 function save(){const{rank,wins,score}=nightScore();try{const b=best();if(!b||score>(b.score||0))localStorage.setItem(KEY(),JSON.stringify({rank,wins,score}))}catch(e){}}
 
@@ -494,7 +494,9 @@ function hourStart(){
 }
 function act(a,i){
  if(a==='login'){openAccount();return}
- if(a==='evgo'){const ev=S.test&&S.testEv?S.testEv:nextEvent();if(ev)startEvent(ev);return}
+ if(a==='evgo'){const ev=S.test&&S.testEv?S.testEv:S.pickEv;if(ev)startEvent(ev);return}
+ if(a==='evchoose'){showEventChoice();return}
+ if(a==='evpick'){const ev=EVENTS[+i];if(ev&&evLeft().includes(ev)){S.pickEv=ev;showEventIntro(ev)}return}
  if(a==='admin'){if(isAdmin())showAdmin();return}
  if(a==='tback'){S=fresh();render();showStart();return}
  if(isAdmin()&&(a==='tduel'||a==='tev'||a==='tworld')){
@@ -1521,6 +1523,17 @@ const EV_KEY=()=>'eiermarkt-cycle-'+(ACC.user?ACC.user.id:'gast');
 function cyc(){try{return +localStorage.getItem(EV_KEY())||0}catch(e){return 0}}
 function setCyc(n){try{localStorage.setItem(EV_KEY(),String(n))}catch(e){}}
 function nextEvent(){const c=cyc();return c%4===3?EVENTS[Math.floor(c/4)%EVENTS.length]:null}
+// Evenementen kies je zelf, maar een evenement speel je pas opnieuw als je alle andere ook gespeeld hebt.
+const EVDONE_KEY=()=>'eiermarkt-evdone-'+(ACC.user?ACC.user.id:'gast');
+function evDone(){try{return JSON.parse(localStorage.getItem(EVDONE_KEY())||'[]')}catch(e){return[]}}
+function evLeft(){const d=evDone(),l=EVENTS.filter(e=>!d.includes(e.id));return l.length?l:EVENTS.slice()}
+function markEvDone(id){try{let d=evDone();if(!d.includes(id))d.push(id);if(EVENTS.every(e=>d.includes(e.id)))d=[];localStorage.setItem(EVDONE_KEY(),JSON.stringify(d))}catch(e){}}
+function showEventChoice(){
+ S.phase='evintro';mode='plaza';const left=evLeft();
+ show(`<p class="kick">Evenement · na drie nachten</p><h2>Kies je evenement</h2>
+ <p>Welk evenement speel je deze keer? Een evenement dat je al speelde, komt pas terug als je alle andere ook gedaan hebt.</p>
+ <div>${EVENTS.map((e,i)=>{const ok=left.includes(e);return`<div class="item"><span><strong>${e.name}</strong><br><span class="small">${ok?e.place:'Al gespeeld. Eerst de andere evenementen.'}</span></span><button class="btn${ok?'':' alt'}" data-act="evpick" data-i="${i}" ${ok?'':'disabled'}>${ok?'Kiezen':'Gespeeld'}</button></div>`}).join('')}</div>`);
+}
 function upcomingEvent(){const c=cyc();return{left:3-(c%4),ev:EVENTS[Math.floor(c/4)%EVENTS.length]}}
 function trophies(){try{return JSON.parse(localStorage.getItem('eiermarkt-trofeeen')||'[]')}catch(e){return[]}}
 function addTrophy(t){try{const a=trophies();if(!a.includes(t)){a.push(t);localStorage.setItem('eiermarkt-trofeeen',JSON.stringify(a))}}catch(e){}}
@@ -1532,7 +1545,7 @@ function showEventIntro(ev){
  show(`<p class="kick">Evenement · na drie nachten</p><h2>${ev.name}</h2><p>${ev.txt}</p>
  <div class="disc"><strong>Zo speel je</strong><span>${ev.how}</span></div>${outfit}
  <p class="small">Je speelt voor ${flagH(me())} ${me().name}. Je score van dit evenement telt mee in het week- en seizoensklassement${ev.id==='beiaard'?', en samen met je club strijd je om de Beiaardbeker':''}.${ACC.user?'':' Je speelt als gast, dus je score wordt niet opgeslagen.'}</p>
- <div class="row"><button class="btn" data-act="evgo">Start ${ev.name}</button></div>`);
+ <div class="row"><button class="btn" data-act="evgo">Start ${ev.name}</button>${S.test?'':'<button class="btn alt" data-act="evchoose">Ander evenement kiezen</button>'}</div>`);
 }
 function startEvent(ev){
  ac();S.phase='event';S.t0=Date.now();hide();
@@ -1554,6 +1567,7 @@ function endEvent(score,lines,trophy){
  <div class="disc"><strong>Score: ${score}</strong><span id="savemsg">${ACC.user?'Score wordt opgeslagen…':'Je speelde als gast, dus deze score komt niet in het klassement.'}</span></div>
  <div class="row"><button class="btn" data-act="evdone">Verder naar de volgende nacht</button></div>`);
  if(S.test){const el=document.getElementById('savemsg');if(el)el.textContent='Testmodus: deze score wordt niet opgeslagen.';return}
+ markEvDone(ev.id);
  setCyc(cyc()+1);
  if(ACC.profile&&typeof sb!=='undefined'&&sb)submitEvent(ev.night,score);
 }
