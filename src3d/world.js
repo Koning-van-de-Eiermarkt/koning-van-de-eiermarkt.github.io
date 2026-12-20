@@ -553,6 +553,7 @@ export function createWorld(B, renderer) {
       syncNPCs(); syncPlayer(); syncOpp();
       const P = B.P;
       placeChar(player, P.x, P.y, P.dir, P.moving, P.walk, 0);
+      if (P.jz > 0) { player.userData.sprite.position.y = P.jz; player.children[1].scale.setScalar(Math.max(0.5, 1 - P.jz)); } else player.children[1].scale.setScalar(1);
       B.NPCS.forEach((n, i) => { if (npcs[i]) placeChar(npcs[i], n.x, n.y, n.dir, n.moving, n.walk, n.ph); });
       if (opp.visible) {
         opp.position.set(X(B.OPPP.x), 0, Z(B.OPPP.y));

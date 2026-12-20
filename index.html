@@ -742,6 +742,7 @@ addEventListener('keydown',e=>{if(typing(e))return;
  if(mode==='ev'&&G){if(!e.repeat&&eventKey(e))e.preventDefault();return}
  if(mode==='cantus'&&G&&CKEYS[e.code]!=null){e.preventDefault();if(!e.repeat)cantusTap(CKEYS[e.code]);return}
  if(mode==='world'&&ov.hidden&&S.phase==='world'){TOUCH=false;const k=KMAP[e.code];if(k){e.preventDefault();KEYS[k]=true;return}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();return}
   if((e.code==='KeyE'||e.key==='Enter')&&P.near&&!e.repeat){e.preventDefault();useSpot(P.near.id)}}});
 addEventListener('keyup',e=>{if(mode==='d3'&&D3){D3.key(e.code,false);return}const k=KMAP[e.code];if(k)KEYS[k]=false});
 addEventListener('blur',()=>{KEYS={}});
@@ -1171,6 +1172,7 @@ function upWorld(dt){
  }
  if(active)for(const c of PICK)if(!c.taken&&Math.hypot(P.x-c.x,P.y-c.y)<38){c.taken=true;S.caps=(S.caps||0)+1;S.kas[ME]+=2;S.bonus+=5;render();sfx('cap');toast(`Gouden bierdopje! +€2 en 5 bonuspunten (${S.caps}/${PICK.length})`)}
  if(WTOAST)WTOAST.t-=dt;
+ if(P.jz>0||P.jv){P.jv-=16*dt;P.jz=(P.jz||0)+P.jv*dt;if(P.jz<=0){P.jz=0;P.jv=0}}
  for(const n of NPCS)if(n.say){n.say.t-=dt;if(n.say.t<=0)n.say=null}
  P.near=null;if(active){let bd=1e9;for(const t of interactables()){const d=Math.hypot(P.x-t.x,P.y-t.y);if(d<t.r&&d<bd){bd=d;P.near=t}}}
  for(const n of NPCS){
@@ -1199,7 +1201,7 @@ function drawWorld(){
   drawChar(OPPP.x,OPPP.y,80,o,{dir:'down',skin:CHARS.find(c=>c.club===o.id)||SKINS[1],coat:'#2f2a3c',tone:'#e0ac85',hair:'#1a1410',ph:1});
   const by=OPPP.y-112+(RM?0:Math.sin(T*3)*3);cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(OPPP.x,by,13,0,7);cx.fill();cx.fillStyle='#071638';cx.font='700 18px Rubik, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',OPPP.x,by+1)}})}
  const name=ACC.profile&&ACC.profile.username?ACC.profile.username:'Jij';
- ents.push({y:P.y,f:()=>drawChar(P.x,P.y,74,me(),{dir:P.dir,walk:P.walk,moving:P.moving,skin:skinOf(ME),coat:'#1f3350',tone:'#f1c9a5',hair:'#3b2414'})});
+ ents.push({y:P.y,f:()=>drawChar(P.x,P.y-(P.jz||0)*45,74,me(),{dir:P.dir,walk:P.walk,moving:P.moving,skin:skinOf(ME),coat:'#1f3350',tone:'#f1c9a5',hair:'#3b2414'})});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  if(P.target&&!P.target.enter){cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=2;cx.beginPath();cx.ellipse(P.target.x,P.target.y,12,5,0,0,7);cx.stroke()}
  cx.restore();
@@ -1209,16 +1211,17 @@ function drawWorld(){
  if(S.phase!=='end'&&S.hour<NIGHT.length)pill(opp().name+' · '+GAMES[NIGHT[S.hour].g].name,sx(OPPP.x),sy(OPPP.y-148),Math.max(10,fs*0.8));
  for(const n of NPCS)if(n.say)pill(n.say.txt,sx(n.x),sy(n.y-100),Math.max(10,fs*0.75));
  if(P.near&&ov.hidden){const t=P.near,ty=promptY(t);pill(promptText(t),sx(t.x),sy(ty),fs);WPROMPT={x:sx(t.x),y:sy(ty),id:t.id}}else WPROMPT=null;
- drawToast(fs);
+ drawToast(fs);drawJumpBtn();
  // pijl naar het duel
  if(S.hour<NIGHT.length&&ov.hidden){const ox=sx(OPPP.x),oy=sy(OPPP.y-40);if(ox<0||ox>W||oy<0||oy>H){const cxm=W/2,cym=H/2,a=Math.atan2(oy-cym,ox-cxm),m=34,ex=Math.max(m,Math.min(W-m,cxm+Math.cos(a)*W)),ey=Math.max(m,Math.min(H-m,cym+Math.sin(a)*H));cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ffd27a';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.fill();cx.restore()}}
  if(ov.hidden){const n=NIGHT[Math.min(S.hour,NIGHT.length-1)];pill(`${n.t} · ${opp().name} wacht ergens op het plein`,W/2,H-22,Math.max(11,fs*0.85));
-  if(WT<9&&S.hour===0)pill(TOUCH?'Tik waar je heen wil, of tik op een café':'Lopen met pijltjes, WASD of ZQSD, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8))}
+  if(WT<9&&S.hour===0)pill(TOUCH?'Tik waar je heen wil, of tik op een café':'Lopen met pijltjes, WASD of ZQSD, springen met spatie, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8))}
 }
 let WPROMPT=null,TOUCH=matchMedia('(pointer: coarse)').matches;
 function worldTap(px,py){
  if(!ov.hidden||S.phase!=='world')return;
  if(WPROMPT&&Math.abs(px-WPROMPT.x)<110&&Math.abs(py-WPROMPT.y)<22){useSpot(WPROMPT.id);return}
+ if(TOUCH&&JBTN&&Math.hypot(px-JBTN.x,py-JBTN.y)<JBTN.r+6){jump();return}
  if(use3D()){worldTap3D(px,py);return}
  const x=px/WK+CAM.x,y=py/WK+CAM.y;
  if(S.hour<NIGHT.length&&Math.hypot(x-OPPP.x,y-(OPPP.y-40))<60){goTo('duel');return}
@@ -1246,6 +1249,10 @@ function planNight(){
   if(!wBlocked(x,y)&&Math.hypot(x-SPAWN.x,y-SPAWN.y)>150&&!PICK.some(p=>Math.hypot(p.x-x,p.y-y)<220)&&!SIDES.some(s=>Math.hypot(s.x-x,s.y-y)<90))PICK.push({x,y,taken:false})}
 }
 function toast(txt){WTOAST={txt,t:2.6}}
+// springen: spatie, of de springknop op een gsm
+let JBTN=null;
+function jump(){if(S.phase!=='world'||!ov.hidden)return;if(!(P.jz>0)&&!P.jv){P.jv=4.4;sfx('jump')}}
+function drawJumpBtn(){if(!TOUCH||!ov.hidden||S.phase!=='world'){JBTN=null;return}const r=30,x=W-r-14,y=H-r-58;JBTN={x,y,r};cx.fillStyle='rgba(7,22,56,.85)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.strokeStyle='#ffd27a';cx.lineWidth=2;cx.stroke();label('Spring',x,y,12,'#ffd27a')}
 function drawToast(fs){if(WTOAST&&WTOAST.t>0&&ov.hidden){cx.globalAlpha=Math.min(1,WTOAST.t);pill(WTOAST.txt,W/2,H*0.16,Math.max(11,fs*0.85));cx.globalAlpha=1}}
 const TALK={
  kb:['KringBrugge trakteert vanavond. Zoals altijd eigenlijk.','Wij zijn de rijkste club van Brugge, dat weet je toch?','De Zwoane denkt dat ze ons gaan inhalen. Grappig.'],
@@ -1280,7 +1287,7 @@ const charSrc=club=>(CHARS.find(c=>c.club===club)||CHARS[0]).img;
 const playerSrc=()=>skinOf(ME).img||charSrc(ME);
 function sfx(n){const a=ac();if(!a)return;const t=a.currentTime;
  const f={hit:()=>{tone(76,t,0.18,0.12);tone(81,t+0.08,0.25,0.1)},miss:()=>tone(52,t,0.25,0.08,'sawtooth'),tap:()=>tone(70,t,0.08,0.05,'square'),step:()=>tone(45+Math.random()*4,t,0.05,0.04,'square'),
-  cap:()=>{tone(84,t,0.1,0.08);tone(91,t+0.07,0.18,0.08)},win:()=>[72,76,79,84].forEach((m,i)=>tone(m,t+i*0.09,0.3,0.1)),lose:()=>[67,63,60].forEach((m,i)=>tone(m,t+i*0.12,0.35,0.08,'sawtooth'))}[n];
+  jump:()=>{tone(62,t,0.12,0.05,'square');tone(69,t+0.05,0.12,0.05,'square')},cap:()=>{tone(84,t,0.1,0.08);tone(91,t+0.07,0.18,0.08)},win:()=>[72,76,79,84].forEach((m,i)=>tone(m,t+i*0.09,0.3,0.1)),lose:()=>[67,63,60].forEach((m,i)=>tone(m,t+i*0.12,0.35,0.08,'sawtooth'))}[n];
  if(f)try{f()}catch(e){}}
 function start3D(g,sideId){
  const side=!!sideId;
@@ -1315,9 +1322,9 @@ function drawWorld3D(){
   const n=NIGHT[Math.min(S.hour,NIGHT.length-1)];
   pill(`${n.t} · ${opp().name} wacht ergens op het plein`,W/2,H-22,Math.max(11,fs*0.85));
   if(PICK.length){const t=`Bierdopjes ${S.caps||0}/${PICK.length}`;cx.font=`700 ${Math.max(10,fs*0.8)}px Rubik, system-ui, sans-serif`;pill(t,cx.measureText(t).width/2+fs*1.6,22,Math.max(10,fs*0.8))}
-  if(WT<10&&S.hour===0)pill(TOUCH?'Tik waar je heen wil. Zoek de gouden dopjes en de ★':'Lopen met pijltjes of WASD, binnengaan met E. Zoek de gouden dopjes en de ★',W/2,H-60,Math.max(11,fs*0.8));
+  if(WT<10&&S.hour===0)pill(TOUCH?'Tik waar je heen wil. Zoek de gouden dopjes en de ★':'Lopen met pijltjes of WASD, springen met spatie, binnengaan met E',W/2,H-60,Math.max(11,fs*0.8));
  }
- drawToast(fs);
+ drawToast(fs);drawJumpBtn();
 }
 const B3={PLACES,TOP,BOT,WW,WH,FOUNT,TREES,LAMPS,C,SIDES,RM,
  get P(){return P},get NPCS(){return NPCS},get OPPP(){return OPPP},
