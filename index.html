@@ -1515,7 +1515,7 @@ const EVENTS=[
   how:'Bestellingen komen binnen op bonnetjes. Zet de drankjes van het eerste bonnetje in de juiste volgorde op de toog, met 1, 2, 3 en 4 of de knoppen. Snel serveren levert fooi op. Een fout drankje kost punten en het bonnetje begint opnieuw.'},
  {id:'beiaard',night:6,name:'Beiaard Cantus',place:'De Markt, onder het Belfort',
   txt:'De grote cantus voor alle clubs samen. Drie liederen (Io Vivat, The Wild Rover en Loch Lomond), steeds sneller, met tussendoor een ad fundum.',
-  how:'Tik de tegels op de maat zoals in \'t Cachot. Het lied klinkt zacht op de achtergrond, zodat je het herkent en de maat houdt. Roept de senior "Silentium!", dan stopt het lied: tik dan niet, anders krijg je strafpunten. Bij "Tempus!" gaat het verder. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
+  how:'Tik de tegels op de maat zoals in \'t Cachot. Het lied klinkt zacht op de achtergrond, zodat je het herkent en de maat houdt. Tussen de liederen drink je ad fundum: tik als het streepje in het vak staat, anders krijg je een strafpint en wiebelt het volgende lied.'},
 ];
 const EV_KEY=()=>'eiermarkt-cycle-'+(ACC.user?ACC.user.id:'gast');
 function cyc(){try{return +localStorage.getItem(EV_KEY())||0}catch(e){return 0}}
@@ -1823,7 +1823,7 @@ const LOCHLOMOND=[[67,2],
  [81,2],[84,1],[81,1],[79,2],[76,1],[79,1],[77,1],[76,1],[74,1],[72,1],[69,2],[67,1],[69,1],[72,1],[72,1],[76,1],[79,1],[81,2],[79,1],[76,1],[74,4],[72,4]];
 const LOCHLOMOND_CH='CCGCFFGCGCGCFFGCG';
 function startBeiaard(){Object.assign(G,{id:'beiaard',song:0,sub:'song',wob:0,tot:{p:0,ok:0,miss:0,pen:0,best:0},af:null,afWins:0,perfectLast:false});beiaardSong()}
-function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:IOVIVAT,chords:IOVIVAT_CH,bpm:104,meter:8,pick:2,lead:1,nsil:1,silBars:1,speed:1,title:'Lied 1: Io Vivat'},{song:WILDROVER,chords:WILDROVER_CH,bpm:132,meter:6,lead:1,nsil:1,silBars:1,speed:1.15,title:'Lied 2: The Wild Rover'},{song:LOCHLOMOND,chords:LOCHLOMOND_CH,bpm:112,meter:8,pick:2,lead:1,nsil:2,silBars:1,speed:1.3,bells:true,title:'Lied 3: Loch Lomond, met de beiaard'}][i]);g.sub='song'}
+function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:IOVIVAT,chords:IOVIVAT_CH,bpm:104,meter:8,pick:2,lead:1,nsil:0,speed:1,title:'Lied 1: Io Vivat'},{song:WILDROVER,chords:WILDROVER_CH,bpm:132,meter:6,lead:1,nsil:0,speed:1.15,title:'Lied 2: The Wild Rover'},{song:LOCHLOMOND,chords:LOCHLOMOND_CH,bpm:112,meter:8,pick:2,lead:1,nsil:0,speed:1.3,bells:true,title:'Lied 3: Loch Lomond, met de beiaard'}][i]);g.sub='song'}
 function upBeiaard(dt){const g=G;
  if(g.sub==='song'){if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.pen+=r.pen;g.tot.best=Math.max(g.tot.best,r.best);if(g.song===2){g.perfectLast=r.miss===0;endBeiaard();return}g.sub='af';g.af={pos:0,dir:1,zone:0.2+Math.random()*0.6,t:0,done:null,wait:0}}}
  else if(g.sub==='af'){const a=g.af;if(a.done!=null){a.wait+=dt;if(a.wait>1.4){g.song++;beiaardSong()}return}a.t+=dt;a.pos+=a.dir*dt*1.15;if(a.pos>1){a.pos=2-a.pos;a.dir=-1}if(a.pos<0){a.pos=-a.pos;a.dir=1}if(a.t>6)beiaardAF()}}
@@ -1836,7 +1836,7 @@ function drawBeiaard(){const g=G;night('#081436','#1a1030');
   if(a.done!=null)pill(a.done?'Glas leeg!':'Gemorst: strafpint',W/2,H*0.75,Math.min(20,W*0.045))}
  drawPops()}
 function endBeiaard(){const g=G,t=g.tot,bonus=g.perfectLast?100:0,sc=EV.score+t.p*4+t.ok*2+Math.floor(t.best/10)*10-t.pen*15+bonus;
- endEvent(sc,[`${t.p} perfect, ${t.ok} goed en ${t.miss} gemist over drie liederen.`,`${g.afWins} van de 2 ad fundums gehaald.`,t.pen?`${t.pen} keer getikt tijdens Silentium: −${t.pen*15} strafpunten.`:'Geen enkele keer gezondigd tegen Silentium.',bonus?'Het laatste lied foutloos met de beiaard mee: +100 beiaardbonus.':'Je punten tellen mee voor de Beiaardbeker van '+me().name+' in het clubklassement.'],bonus?'Beiaardbonus van de Beiaard Cantus':null)}
+ endEvent(sc,[`${t.p} perfect, ${t.ok} goed en ${t.miss} gemist over drie liederen.`,`${g.afWins} van de 2 ad fundums gehaald.`,bonus?'Het laatste lied foutloos met de beiaard mee: +100 beiaardbonus.':'Je punten tellen mee voor de Beiaardbeker van '+me().name+' in het clubklassement.'],bonus?'Beiaardbonus van de Beiaard Cantus':null)}
 
 /* ----- verdeling ----- */
 function upEvent(dt){if(!G||!EV)return;({welcome:upWelcome,soccer:upSoccer,galazwo:upGala,galakb:upBar,beiaard:upBeiaard})[G.id](dt)}
