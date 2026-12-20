@@ -1702,7 +1702,7 @@ const SONG2_CH='CCGCCFGCCFGC';
 function rhStart(o){
  // o: song, chords, bpm, meter (achtsten per maat), lead (maten), sil: aantal silentiums, theme
  const e=60/o.bpm/2,bar=o.meter*e,lead=o.lead*bar,ps=[...new Set(o.song.map(n=>n[0]))].sort((a,b)=>a-b),lane=m=>Math.min(3,Math.floor(ps.indexOf(m)*4/ps.length));
- let at=0;const notes=o.song.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:lane(m),hit:null,ht:0};at+=d;return n});
+ let at=o.pick?o.meter-o.pick:0;const notes=o.song.map(([m,d])=>{const n={m,t:lead+at*e,d:d*e,lane:lane(m),hit:null,ht:0};at+=d;return n});
  const total=lead+at*e,sil=[];
  for(let i=0;i<(o.nsil||0);i++){const nb=Math.round(at/o.meter),b0=3+Math.floor((i+0.3+Math.random()*0.4)*(nb-6)/(o.nsil||1)),from=lead+b0*bar,to=from+(o.silBars||2)*bar;sil.push({from,to});for(const n of notes)if(n.t>=from-0.05&&n.t<to)n.hit='rest'}
  return Object.assign({e,bar,lead,notes,total,end:total+1.2,t0:clk()+0.35,beat:0,nbeats:Math.ceil(total/(2*e))+1,p:0,ok:0,miss:0,combo:0,best:0,pen:0,flash:[0,0,0,0],bad:[0,0,0,0],sil,geo:null,gi:0},o);
@@ -1802,20 +1802,28 @@ function endBar(){const g=G;endEvent(EV.score,[`${g.done} bestellingen geserveer
 
 /* ----- 5. Beiaard Cantus ----- */
 // Beiaard Cantus: drie bekende cantusliederen, vereenvoudigd tot een speelbare melodie (in C, duur in achtsten)
-const IOVIVAT=[[67,1],[67,1],[72,2],[72,2],[76,1],[76,1],[79,2],[79,2],[77,1],[76,1],[74,2],[71,2],[72,4],
- [74,1],[74,1],[74,2],[76,1],[77,1],[79,2],[77,1],[76,1],[74,4],[76,1],[76,1],[76,2],[77,1],[79,1],[81,2],[79,1],[77,1],[76,4],
- [67,1],[67,1],[72,2],[72,2],[76,1],[76,1],[79,2],[79,2],[77,1],[76,1],[74,2],[71,2],[72,6]];
-const IOVIVAT_CH='CCGCGGCCCGC';
+// Io Vivat zoals het gezongen wordt (studentenlied, 4/4, met opmaat), naar C getransponeerd.
+// "Io vivat, io vivat, nostrorum sanitas" (2x), "Hoc est amoris poculum, doloris est antidotum", en nog eens "Io vivat".
+const IOVIVAT=[[67,2],
+ [72,3],[72,1],[72,2],[74,2],[76,3],[76,1],[76,2],[77,2],[79,2],[76,2],[79,1],[77,1],[76,1],[74,1],[72,6],[67,2],
+ [72,3],[72,1],[72,2],[74,2],[76,3],[76,1],[76,2],[77,2],[79,2],[76,2],[79,1],[77,1],[76,1],[74,1],[72,6],[72,2],
+ [79,3],[79,1],[79,2],[84,2],[81,4],[81,2],[79,2],[77,3],[76,1],[77,2],[74,2],[79,4],[79,2],[67,2],
+ [72,3],[72,1],[72,2],[74,2],[76,3],[76,1],[76,2],[77,2],[79,2],[76,2],[79,1],[77,1],[76,1],[74,1],[72,8]];
+const IOVIVAT_CH='CCCGCCCGCGFGGCCGC';
 const WILDROVER=[[72,2],[72,3],[74,1],[72,2],[71,2],[67,2],[76,2],[76,2],[74,2],[72,2],[74,6],
  [74,2],[74,3],[76,1],[74,2],[72,2],[69,2],[77,2],[77,2],[76,2],[74,2],[72,6],
  [67,1],[67,1],[72,6],[74,2],[72,2],[71,2],[69,2],[71,2],[72,2],[74,2],[76,2],[77,2],[76,6],
  [76,2],[77,3],[76,1],[74,2],[72,2],[69,2],[77,2],[76,2],[74,2],[71,2],[72,6]];
 const WILDROVER_CH='CCGGGGCCCCGCFFCCFFGC';
-const LOCHLOMOND=[[67,1],[67,1],[72,3],[72,1],[72,2],[74,2],[76,3],[74,1],[72,2],[76,2],[74,4],[72,1],[69,1],[67,3],[69,1],[72,2],[76,2],[74,6],
- [67,1],[67,1],[72,3],[72,1],[72,2],[74,2],[76,3],[74,1],[72,2],[76,2],[79,4],[76,1],[79,1],[81,3],[79,1],[76,2],[74,2],[72,3],[69,1],[67,2],[69,2],[72,8]];
-const LOCHLOMOND_CH='CCFGCCFGFCGC';
+// Loch Lomond zoals het gezongen wordt (4/4, met opmaat), van Bes naar C getransponeerd.
+const LOCHLOMOND=[[67,2],
+ [72,2],[72,1],[74,1],[76,2],[74,1],[72,1],[74,2],[74,1],[72,1],[69,2],[67,2],[72,2],[72,2],[72,2],[76,1],[79,1],[81,4],[79,2],[79,2],
+ [81,2],[81,1],[79,1],[76,2],[76,1],[79,1],[77,1],[76,1],[74,1],[72,1],[69,2],[67,1],[69,1],[72,2],[76,1],[79,1],[81,2],[79,1],[76,1],[74,4],[72,2],[67,2],
+ [72,2],[72,1],[74,1],[76,2],[74,1],[72,1],[74,1],[76,1],[74,1],[72,1],[69,2],[67,1],[69,1],[72,2],[72,2],[72,2],[76,1],[79,1],[81,4],[79,2],[79,2],
+ [81,2],[84,1],[81,1],[79,2],[76,1],[79,1],[77,1],[76,1],[74,1],[72,1],[69,2],[67,1],[69,1],[72,1],[72,1],[76,1],[79,1],[81,2],[79,1],[76,1],[74,4],[72,4]];
+const LOCHLOMOND_CH='CCGCFFGCGCGCFFGCG';
 function startBeiaard(){Object.assign(G,{id:'beiaard',song:0,sub:'song',wob:0,tot:{p:0,ok:0,miss:0,pen:0,best:0},af:null,afWins:0,perfectLast:false});beiaardSong()}
-function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:IOVIVAT,chords:IOVIVAT_CH,bpm:104,meter:8,lead:1,nsil:1,silBars:1,speed:1,title:'Lied 1: Io Vivat'},{song:WILDROVER,chords:WILDROVER_CH,bpm:132,meter:6,lead:1,nsil:1,silBars:1,speed:1.15,title:'Lied 2: The Wild Rover'},{song:LOCHLOMOND,chords:LOCHLOMOND_CH,bpm:112,meter:8,lead:1,nsil:2,silBars:1,speed:1.3,bells:true,title:'Lied 3: Loch Lomond, met de beiaard'}][i]);g.sub='song'}
+function beiaardSong(){const g=G,i=g.song;g.r=rhStart([{song:IOVIVAT,chords:IOVIVAT_CH,bpm:104,meter:8,pick:2,lead:1,nsil:1,silBars:1,speed:1,title:'Lied 1: Io Vivat'},{song:WILDROVER,chords:WILDROVER_CH,bpm:132,meter:6,lead:1,nsil:1,silBars:1,speed:1.15,title:'Lied 2: The Wild Rover'},{song:LOCHLOMOND,chords:LOCHLOMOND_CH,bpm:112,meter:8,pick:2,lead:1,nsil:2,silBars:1,speed:1.3,bells:true,title:'Lied 3: Loch Lomond, met de beiaard'}][i]);g.sub='song'}
 function upBeiaard(dt){const g=G;
  if(g.sub==='song'){if(rhUpdate(g.r,dt)){const r=g.r;g.tot.p+=r.p;g.tot.ok+=r.ok;g.tot.miss+=r.miss;g.tot.pen+=r.pen;g.tot.best=Math.max(g.tot.best,r.best);if(g.song===2){g.perfectLast=r.miss===0;endBeiaard();return}g.sub='af';g.af={pos:0,dir:1,zone:0.2+Math.random()*0.6,t:0,done:null,wait:0}}}
  else if(g.sub==='af'){const a=g.af;if(a.done!=null){a.wait+=dt;if(a.wait>1.4){g.song++;beiaardSong()}return}a.t+=dt;a.pos+=a.dir*dt*1.15;if(a.pos>1){a.pos=2-a.pos;a.dir=-1}if(a.pos<0){a.pos=-a.pos;a.dir=1}if(a.t>6)beiaardAF()}}
